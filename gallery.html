@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>잔 광장 | 온담</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./gallery.css" />
+    <script>
+        // 담인 생성 직후에 넘어왔으면 파란 물이 덮인 채로 시작해서 위로 걷힙니다.
+        try {
+            if (sessionStorage.getItem("ondam-plaza-reveal")) {
+                document.documentElement.classList.add("plaza-revealing");
+            } else if (sessionStorage.getItem("ondam-plaza-loading")) {
+                // 잔 둘러보기에서 넘어왔으면 로딩 화면이 덮인 채로 시작해서 스르륵 사라집니다.
+                document.documentElement.classList.add("plaza-fading");
+            }
+            sessionStorage.removeItem("ondam-plaza-loading");
+        } catch { }
+    </script>
+</head>
+
+<body>
+    <main class="plaza-page">
+        <!-- 물 배경 (WebGL) -->
+        <canvas class="plaza-water" id="plaza-water" aria-label="담인들의 잔이 떠다니는 물 광장"></canvas>
+
+        <!-- 잔들이 들어가는 자리 -->
+        <div class="plaza-cups" id="plaza-cups" aria-hidden="true"></div>
+
+        <!-- 오른쪽 위 메뉴 -->
+        <nav class="plaza-nav" aria-label="잔 둘러보기 메뉴">
+            <div class="plaza-tab">
+                <button class="glass-link plaza-tab-button" id="plaza-here" type="button" aria-current="page"
+                    aria-describedby="plaza-tip">
+                    잔 광장
+                </button>
+
+                <p class="plaza-tip" id="plaza-tip" role="tooltip">
+                    담인들이 자주 모여있는 장소입니다.<br />
+                    유리잔을 누르면 담인의 정보를 알 수 있습니다.<br />
+                    많이 움직일수록 물의 양은 줄게 됩니다.
+                </p>
+            </div>
+
+            <button class="glass-link plaza-tab-button" id="plaza-list" type="button">
+                담인 목록
+            </button>
+        </nav>
+
+        <!-- 오른쪽 아래 지도: 넓은 광장에서 지금 보고 있는 위치 -->
+        <div class="plaza-map" id="plaza-map" role="group" aria-label="잔 광장 지도 (누르거나 끌어서 이동)">
+            <canvas id="plaza-map-canvas"></canvas>
+        </div>
+
+        <a class="glass-link make-back plaza-back" href="./browse.html">돌아가기</a>
+
+        <!-- 잔 둘러보기에서 넘어올 때: 로딩 화면이 스르륵 사라지며 광장이 드러남 -->
+        <div class="plaza-loading" id="plaza-loading" aria-hidden="true">
+            <div class="loading-content">
+                <img class="brand-logo" src="./ondam-logo.svg" alt="" width="146" height="235" />
+                <p>Loading · · ·</p>
+                <div class="loading-bubbles">
+                    <i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 담인 생성 직후: 잔 만들기의 파란 물이 위로 걷히며 광장이 드러남 -->
+        <div class="plaza-reveal" id="plaza-reveal" aria-hidden="true">
+            <div class="plaza-reveal-water"></div>
+            <svg class="plaza-reveal-wave" viewBox="0 0 1440 90" preserveAspectRatio="none">
+                <path
+                    d="M0 25 C110 110 124 47 286 47 S425 6 577 6 S724 46 871 47 S1027 7 1172 6 S1314 125 1440 78 V0 H0 Z" />
+            </svg>
+        </div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./gallery.js"></script>
+</body>
+
+</html>

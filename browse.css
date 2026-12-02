@@ -1,0 +1,271 @@
+/* ───────────────────────── 잔 둘러보기 ───────────────────────── */
+
+.water-page.browse-page {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: clamp(14px, 3svh, 40px);
+    height: 100svh;
+    min-height: 520px;
+    padding: clamp(28px, 7.5svh, 84px) clamp(16px, 4.3vw, 82px) clamp(20px, 3.5svh, 42px);
+    overflow: hidden;
+}
+
+.browse-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2.2vw, 42px);
+    min-height: 0;
+}
+
+/* 투명한 유리 카드 (버튼과 같은 결) */
+.browse-card {
+    --glow: 0 0 6px #fffae5a6, 0 0 16px #fff7d96b, 0 0 28px #fff7d938;
+
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    justify-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(26px, 7svh, 76px) clamp(18px, 3.5vw, 66px) clamp(26px, 7svh, 70px);
+    border: 0;
+    border-radius: clamp(26px, 2.4vw, 46px);
+    color: #fbfdf6;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    background:
+        radial-gradient(ellipse at 50% 118%, #e8fcff40, transparent 66%),
+        linear-gradient(180deg, #0a35421f, #0a354212 40%, #e9fcff1f);
+    box-shadow:
+        inset 0 3px 8px #e8fcff1f,
+        inset 0 -3px 8px #e8fcff24,
+        inset 6px 0 12px -8px #0a35423b,
+        inset -6px 0 12px -8px #0a35423b,
+        0 0 0 1px #0a35421a,
+        0 10px 26px #0a354214;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: transform 260ms ease, filter 260ms ease, box-shadow 260ms ease;
+    /* 하나씩 천천히 떠오르며 등장: 잔 광장 → 담인 기록 공간 → 돌아가기 */
+    animation: browse-card-in 1300ms cubic-bezier(.22, .7, .25, 1) 350ms backwards;
+}
+
+.browse-card--records {
+    animation-delay: 1050ms;
+}
+
+/* 유리 테두리 빛 */
+.browse-card::before {
+    position: absolute;
+    inset: 0;
+    padding: 1.2px;
+    border-radius: inherit;
+    background: linear-gradient(#f8ffffb3, #ddfaff6b 12%, #24586530 43%,
+            #13404e40 61%, #c0eaf152 88%, #f4ffffa6);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    content: "";
+}
+
+@media (hover: hover) {
+    .browse-card:hover {
+        filter: brightness(1.06);
+        transform: translateY(-3px);
+        box-shadow:
+            inset 0 3px 8px #e8fcff26,
+            inset 0 -3px 8px #e8fcff2e,
+            inset 6px 0 12px -8px #0a35423b,
+            inset -6px 0 12px -8px #0a35423b,
+            0 0 0 1px #0a35421a,
+            0 16px 34px #0a35421f;
+    }
+
+    .browse-card:hover .browse-arrow {
+        transform: translateX(var(--arrow-nudge));
+    }
+}
+
+.browse-card:active {
+    transform: translateY(0);
+    filter: brightness(.98);
+}
+
+.browse-card:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 5px;
+}
+
+/* 화살표 */
+.browse-arrow {
+    --arrow-nudge: -6px;
+
+    width: clamp(84px, 7.5vw, 136px);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 4px #fffae5a6) drop-shadow(0 0 10px #fff7d966);
+    transition: transform 260ms ease;
+}
+
+.browse-card--records .browse-arrow {
+    --arrow-nudge: 6px;
+}
+
+.browse-arrow path {
+    fill: none;
+    stroke: #fbfdf6;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+/* 글자: 은은하게 빛나게 */
+.browse-title {
+    margin-top: clamp(22px, 5svh, 52px);
+    font-size: clamp(16px, 1.15vw, 22px);
+    letter-spacing: .04em;
+    text-shadow: var(--glow);
+}
+
+.browse-sub {
+    margin-top: clamp(6px, 1.2svh, 14px);
+    font-size: clamp(12px, .8vw, 14px);
+    text-shadow: var(--glow);
+    opacity: .95;
+}
+
+/* 아래 미리보기 칸 */
+.browse-preview {
+    position: relative;
+    align-self: stretch;
+    width: 100%;
+    max-width: 760px;
+    min-height: 0;
+    margin-top: clamp(22px, 7svh, 96px);
+    overflow: hidden;
+    border-radius: clamp(16px, 1.6vw, 26px);
+    background: #0a35421a;
+    box-shadow:
+        inset 0 2px 6px #0a354226,
+        inset 0 -2px 6px #e8fcff24,
+        0 0 0 1px #e8fcff40;
+}
+
+/* 왼쪽: 지도 */
+.browse-map {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 오른쪽: 태어난 차례대로 놓이는 동그라미 */
+.browse-census {
+    position: absolute;
+    inset: clamp(14px, 2.4svh, 26px) clamp(14px, 1.8vw, 30px);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: var(--dot-gap, 10px);
+}
+
+.browse-dot {
+    width: var(--dot, 22px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--water);
+    box-shadow: 0 0 0 1.5px #ffffffe6, 0 0 8px #ffffff59;
+    animation: browse-dot-in 520ms cubic-bezier(.3, 1.5, .5, 1) both;
+    /* 오른쪽 카드가 나타난 뒤에 동그라미들이 차례로 */
+    animation-delay: calc(var(--delay, 0ms) + 1200ms);
+}
+
+/* 생을 마친 담인: 흑백 */
+.browse-dot.is-dead {
+    filter: grayscale(1);
+    opacity: .7;
+}
+
+.browse-count {
+    position: absolute;
+    right: clamp(14px, 1.8vw, 30px);
+    bottom: clamp(10px, 1.8svh, 18px);
+    font-size: clamp(11px, .72vw, 13px);
+    text-shadow: var(--glow);
+}
+
+.browse-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: clamp(11px, .75vw, 13px);
+    opacity: .9;
+    text-shadow: var(--glow);
+}
+
+/* 돌아가기 (다른 페이지와 같은 자리, 같은 모양) */
+.browse-back {
+    justify-self: start;
+    width: min(100%, 190px);
+    min-height: 48px;
+    font-size: 12px;
+    animation: browse-card-in 1100ms cubic-bezier(.22, .7, .25, 1) 1750ms backwards;
+}
+
+@keyframes browse-card-in {
+    from {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translateY(26px) scale(.985);
+    }
+}
+
+@keyframes browse-dot-in {
+    from {
+        opacity: 0;
+        transform: scale(.2);
+    }
+}
+
+@media (max-width: 760px) {
+    .water-page.browse-page {
+        height: auto;
+        min-height: 100svh;
+        overflow: auto;
+    }
+
+    .browse-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .browse-preview {
+        height: 34svh;
+    }
+}
+
+/* 잔 광장·담인 기록 공간에서 돌아왔을 때: 등장 연출 없이 그대로 */
+html.browse-returning .browse-card,
+html.browse-returning .browse-dot,
+html.browse-returning .browse-back {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .browse-card,
+    .browse-dot,
+    .browse-back {
+        animation: none;
+    }
+
+    .browse-card,
+    .browse-arrow {
+        transition: none;
+    }
+}

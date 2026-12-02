@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>온담</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" />
+    <link rel="stylesheet" href="./src/style.css" />
+
+</head>
+
+<body>
+    <main class="water-page ondam-home">
+        <svg class="waterline waterline--top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 30 C120 -15 135 80 310 74 S500 35 690 52
+                     S900 87 1070 56 S1290 26 1440 58 V0 H0 Z" />
+        </svg>
+
+        <div class="home-content">
+            <h1 class="brand">
+                <img class="brand-logo" src="./ondam-logo.svg" alt="온담" width="146" height="235" />
+            </h1>
+
+            <p class="tagline">
+                물로 태어나 물로 돌아가는 세계
+                <span>“온담”</span>
+            </p>
+
+            <nav class="home-nav" aria-label="온담 메뉴">
+                <a class="glass-link" data-story-link href="./story.html">온담 이야기</a>
+                <a class="glass-link" data-loading-link href="./make.html">잔 만들기</a>
+                <a class="glass-link" data-loading-link href="./browse.html">잔 둘러보기</a>
+            </nav>
+        </div>
+    </main>
+
+    <div class="water-page loading-screen" id="page-loading" hidden>
+        <svg class="waterline waterline--top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 30 C120 -15 135 80 310 74 S500 35 690 52
+                     S900 87 1070 56 S1290 26 1440 58 V0 H0 Z" />
+        </svg>
+
+        <div class="loading-content">
+            <img class="brand-logo" src="./ondam-logo.svg" alt="" width="146" height="235" />
+
+            <p id="loading-label" tabindex="-1" role="status">Loading · · ·</p>
+
+            <div class="loading-bubbles" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+
+</body>
+
+</html>

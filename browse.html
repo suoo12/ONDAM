@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>잔 둘러보기 | 온담</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./browse.css" />
+    <script>
+        // 잔 광장·담인 기록 공간에서 돌아왔으면 카드들이 스르륵 뜨지 않고 그대로 보입니다.
+        try {
+            if (sessionStorage.getItem("ondam-browse-return")) {
+                document.documentElement.classList.add("browse-returning");
+            }
+            sessionStorage.removeItem("ondam-browse-return");
+        } catch { }
+    </script>
+</head>
+
+<body>
+    <main class="water-page browse-page">
+        <div class="browse-cards">
+            <!-- 왼쪽: 잔 광장 -->
+            <a class="browse-card browse-card--plaza" href="./gallery.html" data-browse-link>
+                <svg class="browse-arrow" viewBox="0 0 140 24" aria-hidden="true">
+                    <path d="M30 4 L4 20 H136" />
+                </svg>
+
+                <span class="browse-title">잔 광장</span>
+                <span class="browse-sub">담인들이 교류하는 공간</span>
+
+                <!-- 잔 광장 지도 (담인들이 흘러 다니는 모습) -->
+                <span class="browse-preview">
+                    <canvas class="browse-map" id="browse-map" aria-hidden="true"></canvas>
+                </span>
+            </a>
+
+            <!-- 오른쪽: 담인 기록 공간 -->
+            <a class="browse-card browse-card--records" id="browse-records" href="./records.html" data-browse-link>
+                <svg class="browse-arrow" viewBox="0 0 140 24" aria-hidden="true">
+                    <path d="M4 20 H136 L110 4" />
+                </svg>
+
+                <span class="browse-title">담인 기록 공간</span>
+                <span class="browse-sub">온담세계 담인 인구 기록 공간</span>
+
+                <!-- 태어난 담인들: 태어난 차례대로 물색 동그라미 -->
+                <span class="browse-preview">
+                    <span class="browse-census" id="browse-census"></span>
+                </span>
+            </a>
+        </div>
+
+        <a class="glass-link make-back browse-back" href="./index.html">돌아가기</a>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./browse.js"></script>
+</body>
+
+</html>

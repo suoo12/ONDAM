@@ -1,0 +1,298 @@
+.ice-guide-trigger {
+    width: min(100%, 130px);
+}
+
+.make-header>.ice-instruction {
+    margin-top: 5px;
+    font-size: clamp(12px, .85vw, 15px);
+}
+
+.ice-controls {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: clamp(8px, 1.5svh, 18px);
+    width: min(100%, 850px);
+    margin-inline: auto;
+}
+
+.ice-layout {
+    display: grid;
+    grid-template-columns: 35px minmax(0, 530px) 35px;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 35px);
+}
+
+.ice-card {
+    min-width: 0;
+    padding: clamp(12px, 2.5svh, 26px) clamp(12px, 2vw, 30px);
+    border-radius: 18px;
+    background: #cfe3e1;
+}
+
+.ice-card-header {
+    margin-bottom: clamp(8px, 1.6svh, 18px);
+    padding-bottom: clamp(8px, 1.6svh, 18px);
+    border-bottom: 1px solid #7fb0bd;
+    text-align: center;
+}
+
+.ice-card-header h2 {
+    margin: 0;
+    font-size: clamp(17px, 1.2vw, 22px);
+    font-weight: 400;
+}
+
+.ice-card-header p {
+    margin: 5px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    word-break: keep-all;
+}
+
+.ice-card-settings {
+    display: grid;
+    grid-template-columns: minmax(68px, .8fr) minmax(0, 1.2fr);
+    align-items: stretch;
+    gap: clamp(10px, 1.5vw, 23px);
+}
+
+.ice-pattern {
+    display: grid;
+    place-items: center;
+    min-height: 108px;
+    border: 1px solid #79acba;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fff, #f0f2e5);
+}
+
+.ice-pattern img {
+    display: block;
+    width: min(68%, 88px);
+    aspect-ratio: 1;
+    object-fit: contain;
+    transform: scale(var(--ice-preview-scale, 1));
+    transition: transform 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ice-pattern img {
+        transition: none;
+    }
+}
+
+.ice-sliders {
+    display: grid;
+    align-content: center;
+    gap: 3px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.ice-sliders .water-level-labels {
+    margin-top: 0;
+    font-size: 11px;
+}
+
+.make-page .ice-add {
+    justify-self: end;
+    min-height: 28px;
+    margin-top: 4px;
+    padding: 4px 10px;
+}
+
+.make-page .ice-arrow {
+    width: 35px;
+    min-height: clamp(44px, 8svh, 74px);
+    padding: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: #0b6982;
+    font-size: 25px;
+}
+
+.make-page .ice-arrow:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.ice-list {
+    height: clamp(53px, 11svh, 103px);
+    margin: clamp(8px, 1.3svh, 14px) 0 0;
+    padding: 5px 7px;
+    overflow: auto;
+    list-style: none;
+    background: linear-gradient(90deg, #f0f2e5, #fff);
+    scrollbar-color: #a0c9d0 transparent;
+    scrollbar-width: thin;
+}
+
+.ice-list-row {
+    display: grid;
+    grid-template-columns: 1fr 25px;
+    min-height: 22px;
+    margin-block: 2px;
+    border-radius: 999px;
+}
+
+.ice-list-row.is-selected {
+    color: #fff;
+    background: #0b6982;
+}
+
+.ice-list-row button {
+    padding: 2px 4px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.ice-list-row button[data-select-ice] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-height: 25px;
+    padding-inline: 25px;
+    font-size: 14px;
+}
+
+.ice-list-row button[data-remove-ice] {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+}
+
+.ice-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.ice-dots button {
+    width: 13px;
+    height: 13px;
+    padding: 3px;
+    border: 0;
+    border-radius: 50%;
+    background: #cde1e2 content-box;
+    cursor: pointer;
+}
+
+.ice-dots button[aria-pressed="true"] {
+    background-color: #0b6982;
+}
+
+.ice-status {
+    margin: 0;
+    color: #97404d;
+    font-size: 12px;
+    text-align: center;
+}
+
+.ice-status:empty {
+    display: none;
+}
+
+.shape-guide.ice-guide {
+    top: clamp(173px, 26svh, 258px);
+    display: block;
+    width: min(90%, 980px);
+    padding: 0;
+}
+
+.ice-guide-body {
+    max-height: min(56svh, 485px);
+    padding: clamp(16px, 2.7vw, 38px);
+    overflow: auto;
+}
+
+.ice-guide-intro {
+    margin: 0 auto 18px;
+    padding-inline: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: center;
+    word-break: keep-all;
+}
+
+.ice-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 1.8vw, 26px);
+    padding: clamp(12px, 1.8vw, 24px);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ffffffc7, #f0f2e5b5);
+    text-align: left;
+}
+
+.ice-guide-item {
+    display: grid;
+    grid-template-columns: clamp(38px, 5vw, 75px) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+}
+
+.ice-guide-item img {
+    width: 100%;
+    height: auto;
+}
+
+.ice-guide-item h3,
+.ice-guide-item p {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.ice-guide-item p {
+    margin-top: 4px;
+    line-height: 1.45;
+    word-break: keep-all;
+}
+
+.make-panel[data-step="3"] {
+    gap: clamp(8px, 1.4svh, 16px);
+}
+
+.make-panel[data-step="3"] #make-warning:empty {
+    visibility: hidden;
+}
+
+@media (max-width: 960px) {
+    .ice-guide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .ice-layout {
+        grid-template-columns: 27px minmax(0, 1fr) 27px;
+        gap: 5px;
+    }
+
+    .make-page .ice-arrow {
+        width: 27px;
+    }
+
+    .ice-card {
+        padding-inline: 9px;
+    }
+
+    .ice-card-settings {
+        grid-template-columns: 1fr;
+    }
+
+    .ice-pattern {
+        min-height: 64px;
+    }
+
+    .ice-pattern img {
+        width: 52px;
+    }
+
+    .ice-guide-grid {
+        grid-template-columns: 1fr;
+    }
+}

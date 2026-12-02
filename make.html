@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>잔 만들기 | 온담</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./make.css" />
+    <link rel="stylesheet" href="./ice.css" />
+    <link rel="stylesheet" href="./save.css" />
+    <script>
+        // 로딩 화면에서 넘어온 경우, 로고가 제자리에 먼저 보였다가 튀지 않도록 옮기기 전까지 숨겨 둡니다.
+        try {
+            if (sessionStorage.getItem("ondam-logo-handoff") &&
+                !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                document.documentElement.classList.add("logo-handoff");
+            }
+        } catch { }
+    </script>
+</head>
+
+<body>
+    <main class="water-page make-page">
+        <svg class="waterline make-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 25 C110 110 124 47 286 47 S425 6 577 6
+        S724 46 871 47 S1027 7 1172 6 S1314 125 1440 78 V90 H0 Z" />
+        </svg>
+
+        <section class="make-welcome" id="make-welcome" aria-label="잔 만들기 시작">
+
+            <div class="welcome-samples" id="welcome-samples" aria-hidden="true"></div>
+            <p>
+                온담 세계의 사람인 담인은 유리잔의 몸에 물로 된 영혼을 담고 있습니다.<br />
+                과연 당신은 온담 세계에서 어떤 모습으로 태어날까요?
+            </p>
+            <a class="glass-link compact-action" href="#make-editor">시작</a>
+        </section>
+
+        <div class="make-layout" id="make-editor" tabindex="-1">
+            <section class="cup-preview" aria-label="잔 미리보기">
+                <svg viewBox="0 0 300 520" role="img" aria-label="선택한 잔과 물 미리보기">
+                    <defs>
+                        <linearGradient id="cup-body" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop stop-color="#fff" stop-opacity=".04" />
+                            <stop offset=".60" stop-color="#fff" stop-opacity=".25" />
+                            <stop offset="1" stop-color="#fff" stop-opacity=".76" />
+                        </linearGradient>
+
+                        <linearGradient id="rim-fill">
+                            <stop id="rim-dark" stop-color="#454545" />
+                            <stop id="rim-light" offset=".42" stop-color="#fff" />
+                            <stop id="rim-mid" offset="1" stop-color="#aaa" />
+                        </linearGradient>
+
+                        <linearGradient id="water-fill" gradientUnits="userSpaceOnUse" x1="0" x2="0">
+                            <stop stop-color="#fff" />
+                        </linearGradient>
+
+                        <path id="cup-outline" />
+
+                        <clipPath id="cup-clip" clipPathUnits="userSpaceOnUse">
+                            <path id="cup-clip-outline" />
+                        </clipPath>
+                    </defs>
+
+                    <use href="#cup-outline" fill="url(#cup-body)" />
+
+                    <g clip-path="url(#cup-clip)">
+                        <path id="cup-water" fill="url(#water-fill)" opacity=".88" />
+                        <g id="cup-ice"></g>
+                        <g id="cup-foam"></g>
+                        <path id="cup-rim" fill="url(#rim-fill)" />
+                    </g>
+
+                    <use href="#cup-outline" fill="none" stroke="#376473" stroke-width="1"
+                        vector-effect="non-scaling-stroke" />
+                </svg>
+            </section>
+
+            <section class="make-panel" aria-labelledby="make-title">
+                <header class="make-header">
+                    <ol class="step-dots" aria-label="잔 만들기 진행 단계">
+                        <li aria-label="1단계 잔 모양" aria-current="step"></li>
+                        <li aria-label="2단계 물 채우기"></li>
+                        <li aria-label="3단계 얼음"></li>
+                        <li aria-label="4단계 물거품"></li>
+                    </ol>
+
+                    <h1 id="make-title" tabindex="-1">[1단계] 잔 모양 설정</h1>
+                    <p id="make-description">당신의 성격에 따라 도형을 선택하세요.</p>
+                    <p class="ice-instruction" id="ice-instruction" hidden>
+                        일어난 일의 크기에 따라 얼음 크기를 조절하고 얼음생성버튼을 눌러 잔에 얼음을 추가하세요.
+                    </p>
+
+                    <button class="glass-link glass-link--light compact-action guide-trigger ice-guide-trigger"
+                        id="ice-guide-toggle" type="button" aria-controls="ice-guide" aria-expanded="false" hidden>얼음
+                        설명</button>
+
+                    <button class="glass-link glass-link--light compact-action guide-trigger" id="guide-toggle"
+                        type="button" aria-controls="shape-guide" aria-expanded="false">성격 도형 설명</button>
+                    <button class="glass-link glass-link--light compact-action guide-trigger water-guide-trigger"
+                        id="water-guide-toggle" type="button" aria-controls="water-guide" aria-expanded="false"
+                        hidden>기질 / 파동 / 높이 설명</button>
+
+                    <section class="shape-guide" id="shape-guide" aria-labelledby="shape-guide-title" hidden>
+                        <button class="guide-close" type="button" data-close-guide aria-label="성격 도형 설명 닫기"><svg
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 6 L18 18 M18 6 L6 18" />
+                            </svg></button>
+
+                        <div>
+                            <h2 id="shape-guide-title">성격 도형</h2>
+                            <div class="guide-shapes-layout">
+                                <div class="guide-labels">
+                                    <span>이성적</span>
+                                    <span>감성적</span>
+                                    <span>도전적</span>
+                                </div>
+                                <div class="guide-board" id="guide-shapes"></div>
+                            </div>
+                            <p class="guide-scale">
+                                <span>성격뚜렷함</span>
+                                <span class="guide-scale-line" aria-hidden="true"></span>
+                                <span>성격은은함</span>
+                            </p>
+                        </div>
+
+                        <div>
+                            <h2>성격 도형 구조</h2>
+                            <svg class="guide-diagram" viewBox="0 0 252 150" role="img"
+                                aria-label="상단은 외부 성격, 중간은 일상 성격, 하단은 깊은 내면 성격">
+                                <g fill="#63aab4" fill-opacity=".56">
+                                    <ellipse cx="163" cy="29" rx="51" ry="24" />
+                                    <rect x="133" y="29" width="60" height="58" />
+                                    <ellipse cx="163" cy="88" rx="51" ry="24" />
+                                    <path d="M163 78 127 139H199Z" />
+                                </g>
+                                <path d="M2 47H247M2 111H247" stroke="#70aebd" fill="none" />
+                                <g fill="#135d72" font-size="11">
+                                    <text x="6" y="38">상단: 외부 성격</text>
+                                    <text x="6" y="80">중간: 일상 성격</text>
+                                    <text x="6" y="130">하단: 깊은 내면 성격</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </section>
+
+                    <section class="shape-guide water-guide" id="water-guide" aria-label="기질, 파동, 높이 설명" hidden>
+                        <button class="guide-close" type="button" data-close-guide aria-label="기질, 파동, 높이 설명 닫기"><svg
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 6 L18 18 M18 6 L6 18" />
+                            </svg></button>
+
+                        <div class="water-guide-body">
+                            <p class="water-guide-intro">온담 세계 속 담인에게 물이란 영혼이자 내면을 의미합니다.</p>
+
+                            <section>
+                                <h2>기질</h2>
+                                <p>타고난 개인의 기질은 4가지로 분류되며 그에 따른 색상으로 나타납니다.</p>
+                                <ul class="water-guide-list" id="water-guide-temperaments"></ul>
+                            </section>
+
+                            <section>
+                                <h2>파동</h2>
+                                <p>현재 나의 상태를 나타냅니다. 외부영향이 없을 때는 잔잔하게, 너무 슬프거나 기쁘거나 감정이 극적으로 변화될 때는 크게 출렁이게 됩니다.</p>
+                            </section>
+
+                            <section>
+                                <h2>높이</h2>
+                                <p>물은 시간이 지날수록 점점 줄어들게 됩니다.<br />
+                                    많이 채워져 있을수록 살아갈 시간이 많이 남았음을 나타냅니다.</p>
+                            </section>
+                        </div>
+                    </section>
+                    <section class="shape-guide ice-guide" id="ice-guide" aria-label="얼음 설명" hidden>
+                        <button class="guide-close" type="button" data-close-guide aria-label="얼음 설명 닫기"><svg
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 6 L18 18 M18 6 L6 18" />
+                            </svg></button>
+
+                        <div class="ice-guide-body">
+                            <p class="ice-guide-intro">
+                                담인에게 일어난 일들은 얼음이 되어 내면에 띄워집니다.<br />
+                                얼음의 크기는 겪은 일의 크기에 비례해, 사소한 일은 작게, 큰 일은 크게 나타납니다.<br />
+                                녹는 속도는 크기와 상관없이 마음에 남은 시간에 따라 달라집니다.<br />
+                                오래 마음에 남은 일은 천천히 녹고, 금방 잊힌 일은 빨리 녹아 사라집니다.<br />
+                                천천히 녹는 얼음은 무거워 아래로 가라앉고, 빨리 녹는 얼음은 가벼워 위로 떠오릅니다.
+
+
+                            </p>
+                            <div class="ice-guide-grid"></div>
+                        </div>
+                    </section>
+                    <p class="ice-instruction" id="foam-instruction" hidden>
+                        중복 선택 가능 / 선택한 물거품들이 생각의 양에 맞게 랜덤하게 등장합니다.
+                    </p>
+
+                    <button class="glass-link glass-link--light compact-action guide-trigger" id="foam-guide-toggle"
+                        type="button" aria-controls="foam-guide" aria-expanded="false" hidden>물거품 설명</button>
+
+                    <section class="shape-guide foam-guide" id="foam-guide" aria-label="물거품 설명" hidden>
+                        <button class="guide-close" type="button" data-close-guide aria-label="물거품 설명 닫기"><svg
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 6 L18 18 M18 6 L6 18" />
+                            </svg></button>
+
+                        <div class="foam-guide-body">
+                            <p class="foam-guide-intro">
+                                머릿속에 떠올랐다 사라지는 여러 생각들은 물거품의 형태로 내면에 피어오릅니다.
+                            </p>
+                            <div class="foam-guide-grid" id="foam-guide-grid"></div>
+                        </div>
+                    </section>
+                </header>
+
+                <div class="shape-pickers" id="shape-pickers"></div>
+
+                <div class="water-editor" id="water-controls" hidden>
+                    <section aria-labelledby="water-color-heading">
+                        <div class="water-section-heading">
+                            <h2 id="water-color-heading">· 색깔 <small>타고난 기질 ( 최소 1개 -최대 4개 선택가능 )</small></h2>
+                            <div class="water-add-wrap">
+                                <p class="make-warning water-color-warning" id="water-color-warning" role="alert"></p>
+                                <button class="glass-link glass-link--light water-add" id="water-add-color"
+                                    type="button">
+                                    <span aria-hidden="true">⊕</span> 색상추가
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="water-board color-board">
+                            <div class="water-track" id="water-color-track" aria-hidden="true"></div>
+                            <div class="water-color-stops" id="water-color-stops"></div>
+
+                            <section class="water-picker" id="water-color-picker" aria-label="물 색상 피커" hidden>
+                                <div class="water-temperaments" id="water-temperaments" role="group" aria-label="기질 선택">
+                                </div>
+
+                                <input class="water-spectrum" id="water-spectrum" type="range" min="0" max="100"
+                                    aria-label="선택한 기질의 색상 스펙트럼" />
+
+                                <div class="water-picker-footer">
+                                    <button class="glass-link glass-link--light" id="water-remove-color" type="button"
+                                        hidden>색상 삭제</button>
+                                    <button class="glass-link glass-link--light" id="water-picker-done"
+                                        type="button">완료</button>
+                                </div>
+                            </section>
+                        </div>
+                    </section>
+
+                    <section aria-labelledby="water-wave-heading">
+                        <div class="water-section-heading">
+                            <h2 id="water-wave-heading">· 파동 <small>현재 상태 / 감정의 세기 정도</small></h2>
+                        </div>
+                        <div class="water-board">
+                            <div class="water-wave-slider">
+                                <div class="water-range-track">
+                                    <input class="water-level" id="water-wave" type="range" min="0" max="100" step="1"
+                                        value="50" aria-labelledby="water-wave-heading" aria-valuetext="일렁임, 50%" />
+                                </div>
+
+                                <div class="water-level-labels" aria-hidden="true">
+                                    <span>잔잔함</span>
+                                    <span>일렁임</span>
+                                    <span>출렁임</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section aria-labelledby="water-level-heading">
+                        <div class="water-section-heading">
+                            <h2 id="water-level-heading">· 물높이 <small>수명</small></h2>
+                        </div>
+
+                        <div class="water-board">
+                            <div class="water-range-track">
+                                <input class="water-level" id="water-level" type="range" min="0" max="100" value="50"
+                                    aria-labelledby="water-level-heading" />
+                            </div>
+
+                            <div class="water-level-labels" aria-hidden="true">
+                                <span>낮음</span>
+                                <span>높음</span>
+                            </div>
+                        </div>
+                    </section>
+                </div><!-- 물 채우기 설정 끝 -->
+                <div class="ice-controls" id="ice-controls" hidden>
+                    <div class="ice-layout">
+                        <button class="glass-link ice-arrow" id="ice-previous" type="button"
+                            aria-label="이전 얼음 종류">‹</button>
+
+                        <section class="ice-card" aria-labelledby="ice-category-name">
+                            <div class="ice-card-header">
+                                <h2 id="ice-category-name"></h2>
+                                <p id="ice-category-description"></p>
+                            </div>
+
+                            <div class="ice-card-settings">
+                                <div class="ice-pattern">
+                                    <img id="ice-category-image" alt="" />
+                                </div>
+
+                                <div class="ice-sliders">
+                                    <label for="ice-size">얼음 크기</label>
+                                    <div class="water-range-track">
+                                        <input class="water-level" id="ice-size" type="range" min="0" max="100"
+                                            value="50" />
+                                    </div>
+                                    <div class="water-level-labels" aria-hidden="true">
+                                        <span>작다</span><span>크다</span>
+                                    </div>
+
+                                    <label for="ice-speed">얼음 녹는 속도 (얼음무게)</label>
+                                    <div class="water-range-track">
+                                        <input class="water-level" id="ice-speed" type="range" min="0" max="100"
+                                            value="50" />
+                                    </div>
+                                    <div class="water-level-labels" aria-hidden="true">
+                                        <span>느리다(무거운)</span><span>빠르다(가벼운)</span>
+                                    </div>
+
+                                    <button class="glass-link glass-link--light ice-add" id="ice-add" type="button">↑
+                                        얼음생성</button>
+                                </div>
+                            </div>
+
+                            <ul class="ice-list" id="ice-list" aria-label="생성한 얼음"></ul>
+                        </section>
+
+                        <button class="glass-link ice-arrow" id="ice-next" type="button"
+                            aria-label="다음 얼음 종류">›</button>
+                    </div>
+
+                    <div class="ice-dots" id="ice-dots" role="group" aria-label="얼음 종류 선택"></div>
+                    <p class="ice-status" id="ice-status" role="alert"></p>
+                </div>
+                <div class="foam-controls" id="foam-controls" hidden>
+                    <div class="foam-amount">
+                        <label for="foam-amount">생각의 양</label>
+
+                        <div class="water-range-track">
+                            <input class="water-level" id="foam-amount" type="range" min="0" max="2" step="1" value="1"
+                                aria-valuetext="보통" />
+                        </div>
+
+                        <div class="water-level-labels" aria-hidden="true">
+                            <span>적음</span><span>보통</span><span>많음</span>
+                        </div>
+                    </div>
+
+                    <div class="foam-options" id="foam-options" role="group" aria-label="물거품 모양 선택"></div>
+                </div>
+
+                <div class="foam-complete birth-final" id="foam-complete" hidden>
+                    <h1 id="birth-title" tabindex="-1">[ 최종완성 ]</h1>
+
+                    <p class="birth-intro">
+                        완성한 잔이 온담 세계 속 담인으로 태어납니다.<br />
+                        태어날 담인의 이름(별명)을 입력해주세요.
+                    </p>
+
+                    <form class="birth-name-form" id="birth-name-form" novalidate>
+                        <input id="birth-name" type="text" maxlength="24" placeholder="이름(별명) 입력"
+                            aria-label="담인 이름 또는 별명" autocomplete="off" />
+
+                        <button class="glass-link birth-confirm" id="birth-confirm" type="submit">
+                            완료
+                        </button>
+                    </form>
+
+                    <section class="birth-record" aria-labelledby="birth-record-title">
+                        <h2 id="birth-record-title">태어날 담인 기록지 (결과)</h2>
+
+                        <div class="birth-record-grid">
+                            <div class="birth-record-col">
+                                <section>
+                                    <h3>성격</h3>
+                                    <p id="record-personality"></p>
+                                </section>
+                                <section>
+                                    <h3>기질</h3>
+                                    <p id="record-temperament"></p>
+                                </section>
+                                <section>
+                                    <h3>현재 상태</h3>
+                                    <p id="record-state"></p>
+                                </section>
+                                <section>
+                                    <h3>수명</h3>
+                                    <p class="record-life">
+                                        <span class="record-life-gauge" aria-hidden="true"><i
+                                                id="record-life-fill"></i></span>
+                                        <span id="record-life"></span>
+                                    </p>
+                                </section>
+                            </div>
+
+                            <div class="birth-record-col">
+                                <section>
+                                    <h3>일어난 사건</h3>
+                                    <p id="record-events"></p>
+                                </section>
+                                <section class="record-thoughts">
+                                    <h3>떠올리는 생각들</h3>
+                                    <p id="record-thoughts"></p>
+                                </section>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="birth-actions">
+                        <button class="glass-link birth-action" id="birth-create" type="button">
+                            담인 생성하기
+                        </button>
+                        <button class="glass-link birth-action" id="birth-save" type="button">
+                            잔 이미지 저장
+                        </button>
+                    </div>
+                </div>
+                <footer class="make-actions">
+                    <p class="make-warning" id="make-warning" role="alert"></p>
+
+                    <div class="make-step-buttons">
+                        <button class="glass-link glass-link--light compact-action" id="edit-shape" type="button"
+                            hidden>◀ 이전단계</button>
+                        <button class="glass-link glass-link--light compact-action" id="make-next" type="button">다음단계
+                            ▶</button>
+                    </div>
+                </footer>
+            </section><!-- 오른쪽 흰 패널 끝 -->
+            <section class="birth-loader" id="birth-loader" aria-label="담인 생성" hidden>
+                <img class="brand-logo" src="./ondam-logo.svg" alt="온담" width="146" height="235" />
+
+                <p class="birth-loading-message" id="birth-loading-message" role="status" tabindex="-1">
+                    <strong id="birth-loading-name"></strong><span id="birth-loading-tail"></span>
+                </p>
+
+                <div class="loading-bubbles" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i>
+                </div>
+            </section>
+        </div><!-- make-layout 끝 -->
+        <div class="make-back-logo" aria-hidden="true">
+            <img src="./ondam-logo.svg" alt="" width="146" height="235" />
+        </div>
+        <a class="glass-link make-back" href="./index.html">돌아가기</a>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./make.js"></script>
+</body>
+
+</html>

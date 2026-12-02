@@ -1,0 +1,1968 @@
+.make-page {
+    --welcome-text-size: 15px;
+
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: clamp(12px, 2.5svh, 36px);
+    padding: clamp(16px, 4svh, 48px) clamp(16px, 3.6vw, 74px) clamp(20px, 3.5svh, 42px);
+}
+
+.make-page [hidden],
+#make-editor:not(:target),
+.make-page:has(#make-editor:target) #make-welcome {
+    display: none;
+}
+
+#make-editor:focus {
+    outline: none;
+}
+
+.make-wave {
+    bottom: 0;
+    height: clamp(34px, 7.5svh, 90px);
+}
+
+.make-wave path {
+    animation: make-swell 3s ease-in-out infinite alternate;
+}
+
+@keyframes make-swell {
+    from {
+        d: path("M0 25 C110 110 124 47 286 47 S425 6 577 6 S724 46 871 47 S1027 7 1172 6 S1314 125 1440 78 V90 H0 Z");
+    }
+
+    to {
+        d: path("M0 51 C110 12 124 24 286 32 S425 66 577 57 S724 14 871 24 S1027 61 1172 56 S1314 23 1440 42 V90 H0 Z");
+    }
+}
+
+.make-welcome {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: clamp(22px, 4svh, 48px);
+    text-align: center;
+}
+
+.make-welcome p {
+    max-width: 730px;
+    margin: 0;
+    color: #f4faf8;
+    font-size: var(--welcome-text-size);
+    line-height: 1.6;
+    text-shadow: 0 1px 3px #14566c59;
+    word-break: keep-all;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .make-welcome>.welcome-samples,
+    .make-welcome>p,
+    .make-welcome>.glass-link {
+        animation: welcome-reveal 1s ease-out both;
+    }
+
+    .make-welcome>p {
+        animation-delay: 1s;
+    }
+
+    .make-welcome>.glass-link {
+        animation-delay: 2s;
+    }
+}
+
+@keyframes welcome-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.make-back {
+    justify-self: start;
+    width: min(100%, 190px);
+    min-height: 48px;
+}
+
+.make-page .glass-link {
+    font-size: 12px;
+}
+
+.compact-action {
+    width: min(100%, 144px);
+    min-height: 38px;
+    padding: 5px 12px;
+}
+
+.make-layout {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: minmax(0, .55fr) minmax(0, 1fr);
+    gap: clamp(12px, 1.2vw, 24px);
+}
+
+.cup-preview,
+.make-panel {
+    min-width: 0;
+    min-height: 0;
+    border-radius: clamp(20px, 2.1vw, 44px);
+}
+
+.cup-preview {
+    display: grid;
+    place-items: center;
+    padding: clamp(12px, 2.4svh, 28px);
+    background: linear-gradient(180deg, #0387ad, #85c3d3 60%, #eff1e5);
+}
+
+.cup-preview svg {
+    display: block;
+    width: min(100%, 420px);
+    height: clamp(280px, 71svh, 800px);
+}
+
+.make-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(12px, 2.4svh, 28px);
+    padding: clamp(16px, 2.8svh, 34px) clamp(12px, 1.3vw, 28px);
+    background: linear-gradient(170deg, #fff, #f0f2e5);
+}
+
+.make-header {
+    text-align: center;
+}
+
+.step-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.step-dots li {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d0e4e6;
+}
+
+.step-dots li[aria-current="step"] {
+    background: #146881;
+}
+
+.make-header h1 {
+    margin: 0;
+    font-size: clamp(20px, 1.5vw, 30px);
+    font-weight: 400;
+}
+
+.make-header>p {
+    margin: 5px 0 0;
+    font-size: clamp(13px, 1.1vw, 21px);
+    line-height: 1.5;
+    word-break: keep-all;
+}
+
+.guide-trigger,
+.water-guide-trigger {
+    margin-top: clamp(12px, 2.6svh, 32px);
+}
+
+.water-guide-trigger {
+    width: min(100%, 175px);
+}
+
+.guide-trigger:not(.is-seen) {
+    animation: guide-button-light 1150ms ease-in-out infinite;
+}
+
+@keyframes guide-button-light {
+
+    0%,
+    100% {
+        background: linear-gradient(180deg, #e4f5f7, #cce8ed);
+        color: #145166;
+        text-shadow: none;
+    }
+
+    35%,
+    60% {
+        background: linear-gradient(180deg, #178aa4, #12647b);
+        color: #fff;
+        text-shadow: none;
+    }
+}
+
+.shape-pickers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(8px, 1.25vw, 26px);
+}
+
+.shape-picker {
+    width: 100%;
+    min-width: 0;
+    max-width: 270px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    text-align: center;
+}
+
+.shape-picker legend {
+    width: 100%;
+    padding: 0;
+    font-size: clamp(12px, .9vw, 18px);
+    line-height: 1.35;
+    word-break: keep-all;
+}
+
+.shape-picker legend span {
+    display: block;
+    margin-top: 4px;
+    font-size: .88em;
+}
+
+.shape-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(4px, .38vw, 8px);
+    margin-top: clamp(9px, 2.2svh, 28px);
+}
+
+.shape-option {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: 24%;
+    background: #cfe3e1;
+    cursor: pointer;
+}
+
+.shape-option:has(input:checked) {
+    border-color: #aaa0b6;
+    background: #d9d3e2;
+}
+
+.shape-option:has(input:focus-visible) {
+    outline: 2px solid #105971;
+    outline-offset: 2px;
+}
+
+.shape-option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.shape-option svg {
+    display: block;
+    width: 83%;
+    height: 83%;
+    pointer-events: none;
+}
+
+.shape-guide {
+    --guide-fill: linear-gradient(90deg, #eef1e5, #bfe4f7);
+
+    position: absolute;
+    z-index: 4;
+    top: clamp(165px, 24svh, 250px);
+    left: 50%;
+    width: min(88%, 980px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 4vw, 66px);
+    padding: clamp(22px, 3vw, 54px);
+    border-radius: 20px;
+    background: var(--guide-fill);
+    box-shadow: 0 10px 28px #216f8524;
+    transform: translateX(-50%);
+}
+
+.shape-guide::before {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% - 2px);
+    height: 22px;
+    background: var(--guide-fill);
+    clip-path: polygon(50% 0, calc(50% + 23px) 100%, calc(50% - 23px) 100%);
+    pointer-events: none;
+    content: "";
+}
+
+.shape-guide h2 {
+    width: fit-content;
+    margin: 0 0 16px;
+    padding: 6px 16px;
+    border-radius: 8px;
+    color: #fff;
+    background: #0b6982;
+    font-size: 15px;
+    font-weight: 400;
+}
+
+/* 설명창 닫기 (X): 담인 기록지의 닫기 버튼과 같은 모양 */
+.guide-close {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #13627e;
+    background: #ffffff8c;
+    box-shadow: 0 0 0 1px #13627e2e, 0 2px 6px #0a35421a;
+    cursor: pointer;
+    transition: transform 180ms ease, background 180ms ease;
+}
+
+.guide-close svg {
+    width: 13px;
+    height: 13px;
+}
+
+.guide-close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+@media (hover: hover) {
+    .guide-close:hover {
+        background: #ffffffd9;
+        transform: rotate(90deg);
+    }
+}
+
+.guide-close:focus-visible {
+    outline: 2px solid #12617a;
+    outline-offset: 3px;
+}
+
+.guide-shapes-layout {
+    --guide-tile: clamp(25px, 3.4vw, 57px);
+
+    display: grid;
+    grid-template-columns: 3em minmax(0, max-content);
+    justify-content: center;
+    gap: clamp(6px, 1vw, 14px);
+    font-size: 13px;
+}
+
+.guide-labels {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    align-items: center;
+    white-space: nowrap;
+}
+
+.guide-board {
+    display: grid;
+    grid-template-columns: repeat(3, var(--guide-tile));
+    gap: 3px;
+    padding: clamp(4px, .7vw, 12px);
+    border-radius: 15px;
+    background: #77b2b74a;
+}
+
+.guide-board svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+}
+
+.guide-scale {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding-inline-start: calc(3em + clamp(6px, 1vw, 14px));
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.guide-scale-line {
+    position: relative;
+    flex: 0 1 100px;
+    min-width: 24px;
+    height: 1px;
+    background: #7aaeba;
+}
+
+.guide-scale-line::before,
+.guide-scale-line::after {
+    position: absolute;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #0b6982;
+    transform: translateY(-50%);
+    content: "";
+}
+
+.guide-scale-line::before {
+    left: 0;
+}
+
+.guide-scale-line::after {
+    right: 0;
+}
+
+.guide-diagram {
+    display: block;
+    width: min(100%, 325px);
+    margin-inline: auto;
+}
+
+.make-panel>.make-actions {
+    grid-row: 3;
+    position: relative;
+    align-self: end;
+    width: 100%;
+    padding-top: 36px;
+}
+
+.make-step-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.make-actions>#make-warning {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: max-content;
+    max-width: 100%;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.make-warning {
+    min-height: 28px;
+    margin: 0;
+    padding: 5px 12px;
+    border-radius: 5px;
+    color: #124e62;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.make-warning:not(:empty) {
+    background: #f3dce1;
+    animation: warning-appear 2.6s ease both;
+}
+
+.make-warning:not(:empty)::before {
+    margin-right: 6px;
+    content: "⚠";
+}
+
+@keyframes warning-appear {
+
+    0%,
+    100% {
+        opacity: 0;
+    }
+
+    7%,
+    86% {
+        opacity: 1;
+    }
+}
+
+.make-panel[data-step="2"] {
+    gap: clamp(8px, 1.3svh, 16px);
+}
+
+.make-panel[data-step="2"] #make-warning:empty {
+    display: none;
+}
+
+.water-editor {
+    display: grid;
+    gap: clamp(12px, 2.25svh, 29px);
+    width: min(100%, 620px);
+    margin-inline: auto;
+}
+
+.water-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.water-section-heading h2 {
+    margin: 0;
+    font-size: clamp(13px, 1.05vw, 17px);
+    font-weight: 400;
+}
+
+.water-section-heading small {
+    margin-left: 5px;
+    font-size: 12px;
+}
+
+.water-board {
+    position: relative;
+    padding: clamp(9px, 1.7svh, 21px) clamp(12px, 2vw, 35px);
+    border-radius: 16px;
+    background: #cfe3e1;
+}
+
+.water-add-wrap {
+    position: relative;
+    flex: none;
+}
+
+.water-add {
+    display: inline-flex;
+    gap: 5px;
+    min-height: 29px;
+    padding: 4px 9px;
+    white-space: nowrap;
+}
+
+.water-color-warning {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    bottom: calc(100% + 5px);
+    min-height: 0;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.water-color-warning:empty {
+    opacity: 0;
+}
+
+.water-track,
+.water-wave-options::before,
+.water-level {
+    height: 20px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f1f2e6, #fff);
+}
+
+.color-board {
+    --stop-inset: 13px;
+}
+
+.water-track {
+    margin-inline: var(--stop-inset);
+}
+
+.water-color-stops {
+    position: relative;
+    height: 29px;
+    margin-inline: var(--stop-inset);
+}
+
+.water-color-stop {
+    position: absolute;
+    top: 0;
+    left: var(--stop-position);
+    width: 0;
+}
+
+.water-stop-handle,
+.water-swatch {
+    position: absolute;
+    left: 0;
+    transform: translateX(-50%);
+}
+
+.water-stop-handle {
+    top: -20px;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.water-stop-handle::before {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #0b6982;
+    box-shadow: 0 0 0 1px #ffffff90;
+    content: "";
+}
+
+.water-stop-handle:focus-visible,
+.water-swatch:focus-visible {
+    outline: 2px solid #0b6982;
+    outline-offset: 3px;
+}
+
+.water-swatch {
+    top: 5px;
+    width: 25px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #0b6982;
+    border-radius: 3px;
+    background: var(--swatch);
+    box-shadow: inset 0 0 0 2px #e9f8f7;
+    cursor: pointer;
+}
+
+.water-picker {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% - 4px);
+    width: min(335px, calc(100% - 16px));
+    padding: 12px;
+    border: 1px solid #0b6982;
+    border-radius: 15px;
+    background: linear-gradient(90deg, #fbfbea, #abd8e4);
+    box-shadow: 0 6px 18px #165d7126;
+}
+
+.water-temperaments {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.water-temperaments button {
+    min-height: 30px;
+    padding: 3px 0;
+    border: 0;
+    border-radius: 8px;
+    color: #263c56;
+    background: #b6bace;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.water-temperaments button[aria-pressed="true"] {
+    color: #fff;
+    background: #0b6982;
+}
+
+.water-spectrum,
+.water-level {
+    appearance: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+    cursor: ew-resize;
+}
+
+.water-spectrum {
+    height: clamp(58px, 9svh, 90px);
+    border-radius: 3px;
+    background: var(--spectrum);
+}
+
+.water-spectrum::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 27px;
+    border: 2px solid #fff;
+    border-radius: 5px;
+    background: transparent;
+    box-shadow: 0 0 0 1px #164f69;
+}
+
+.water-spectrum::-moz-range-thumb {
+    width: 12px;
+    height: 23px;
+    border: 2px solid #fff;
+    border-radius: 5px;
+    background: transparent;
+    box-shadow: 0 0 0 1px #164f69;
+}
+
+.water-picker-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.water-picker-footer button {
+    min-height: 27px;
+    padding: 3px 9px;
+}
+
+.water-wave-options {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.water-wave-options::before {
+    position: absolute;
+    inset: 0 0 auto;
+    content: "";
+}
+
+.water-wave-options label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    justify-self: center;
+    gap: 5px;
+    padding-inline: 1px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.water-wave-options label:first-child {
+    justify-self: start;
+}
+
+.water-wave-options label:last-child {
+    justify-self: end;
+}
+
+.water-wave-options input {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    margin: 3.5px 0;
+    border: 1px solid #0b6982;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+}
+
+.water-wave-options input:checked {
+    background: #0b6982;
+}
+
+.water-level::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border: 0;
+    border-radius: 50%;
+    background: #0b6982;
+}
+
+.water-level::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border: 0;
+    border-radius: 50%;
+    background: #0b6982;
+}
+
+.water-level-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-size: 12px;
+}
+
+.shape-guide.water-guide {
+    display: block;
+    width: min(88%, 570px);
+    padding: 0;
+}
+
+.water-guide-body {
+    max-height: min(57svh, 480px);
+    overflow: auto;
+    padding: 24px clamp(16px, 3vw, 38px);
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: keep-all;
+}
+
+.water-guide-body section {
+    margin-top: 14px;
+}
+
+.water-guide-body h2 {
+    margin: 0 0 7px;
+}
+
+.water-guide-body p {
+    margin: 0;
+}
+
+.water-guide-body .water-guide-intro {
+    margin: 0 12px 18px;
+    text-align: center;
+}
+
+.water-guide-list {
+    display: grid;
+    gap: 4px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.water-guide-list li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+
+.water-guide-chip {
+    height: 13px;
+    border-radius: 4px;
+    background: var(--chip);
+}
+
+@media (min-width: 1080px) and (min-height: 700px) {
+    .make-page {
+        height: 100svh;
+    }
+
+    .shape-picker {
+        max-width: min(270px, 29svh);
+    }
+
+    .cup-preview svg {
+        height: min(100%, 78svh);
+    }
+}
+
+@media (max-width: 1079px) {
+    .shape-pickers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shape-picker {
+        max-width: 185px;
+    }
+}
+
+@media (max-width: 700px) {
+    .make-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cup-preview svg {
+        height: clamp(220px, 38svh, 375px);
+    }
+
+    .make-welcome br {
+        display: none;
+    }
+
+    .shape-guide {
+        top: 155px;
+        grid-template-columns: minmax(0, 1fr);
+        width: 92%;
+        padding: 24px 18px;
+    }
+}
+
+@media (max-width: 420px) {
+    .water-section-heading small {
+        display: block;
+        margin: 2px 0 0;
+    }
+
+    .guide-scale {
+        padding-inline-start: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .make-wave path,
+    .guide-trigger:not(.is-seen),
+    .make-warning:not(:empty) {
+        animation: none;
+    }
+
+    .guide-trigger:not(.is-seen) {
+        background: #dbf3f5;
+    }
+}
+
+.water-range-track {
+    padding-inline: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f1f2e6, #fff);
+}
+
+.water-range-track>.water-level {
+    height: 20px;
+    background: transparent;
+}
+
+.foam-controls {
+    display: grid;
+    align-content: center;
+    gap: clamp(24px, 6svh, 65px);
+    width: min(100%, 940px);
+    margin-inline: auto;
+}
+
+.foam-amount {
+    width: min(100%, 430px);
+    margin-inline: auto;
+    text-align: center;
+}
+
+.foam-amount label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.foam-amount .water-range-track {
+    background: #cfe3e1;
+}
+
+.foam-options,
+.foam-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(6px, .8vw, 15px);
+}
+
+.foam-option {
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    color: #135d72;
+    background: transparent;
+    cursor: pointer;
+}
+
+.foam-option:focus-visible {
+    outline: 2px solid #12617a;
+    outline-offset: 5px;
+    border-radius: 12px;
+}
+
+.foam-dot {
+    width: 13px;
+    height: 13px;
+    border: 1px solid #0b6982;
+    border-radius: 50%;
+}
+
+.foam-option[aria-pressed="true"] .foam-dot {
+    background: #0b6982;
+}
+
+.foam-option-name {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.foam-tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: clamp(9px, 1.25vw, 18px);
+    background: #cfe3e1;
+}
+
+.foam-option[aria-pressed="true"] .foam-tile {
+    background: #d9d3e2;
+}
+
+.foam-tile img {
+    position: absolute;
+    display: block;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 0 2px #27708555);
+}
+
+/* 선택하지 않은 칸의 고정 배치 */
+.foam-tile img:nth-child(1) {
+    top: 53%;
+    left: 23%;
+    width: 31%;
+    opacity: .95;
+}
+
+.foam-tile img:nth-child(2) {
+    top: 28%;
+    left: 29%;
+    width: 15%;
+    opacity: .65;
+}
+
+.foam-tile img:nth-child(3) {
+    top: 24%;
+    left: 60%;
+    width: 13%;
+    opacity: .55;
+}
+
+/* 선택한 칸에서는 애니메이션이 시작될 때만 물거품을 표시 */
+@media (prefers-reduced-motion: no-preference) {
+    .foam-option[aria-pressed="true"] .foam-tile img {
+        top: 100%;
+        opacity: 0;
+    }
+}
+
+.make-panel[data-step="4"] .make-header {
+    position: relative;
+    z-index: 5;
+}
+
+.make-panel[data-step="4"] .shape-guide.foam-guide {
+    /* 화살표 높이 20px + 버튼과 화살표 끝 사이 간격 12px */
+    top: calc(100% + 32px);
+    display: block;
+    width: min(88%, 930px);
+    padding: 0;
+}
+
+.foam-guide-body {
+    max-height: min(56svh, 465px);
+    overflow: auto;
+    padding: clamp(20px, 2vw, 34px);
+}
+
+.foam-guide-intro {
+    margin: 0 12px 22px;
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: center;
+    word-break: keep-all;
+}
+
+.foam-guide-grid {
+    gap: clamp(8px, 1.25vw, 24px);
+    text-align: left;
+}
+
+.foam-guide-icon {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #b7dfe7, #6ebed4);
+}
+
+.foam-guide-icon img {
+    width: 68%;
+    max-height: 68%;
+    object-fit: contain;
+}
+
+.shape-guide .foam-guide-item h3 {
+    margin: 12px 0 2px;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.foam-guide-item p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    word-break: keep-all;
+}
+
+.foam-complete {
+    text-align: center;
+    font-size: 16px;
+}
+
+@media (max-width: 700px) {
+    .foam-controls {
+        gap: 22px;
+    }
+
+    .foam-options,
+    .foam-guide-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .foam-tile img {
+        animation: none;
+    }
+}
+
+/* 최종 화면에서 좌우 패널의 너비를 바꿉니다. */
+.make-layout {
+    transition:
+        grid-template-columns 720ms cubic-bezier(.23, 1, .32, 1),
+        gap 720ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.make-layout:has(.make-panel[data-step="5"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .55fr);
+    gap: clamp(16px, 2vw, 42px);
+}
+
+.make-layout:has(.make-panel[data-step="5"])>.cup-preview {
+    position: relative;
+    isolation: isolate;
+    background: none;
+}
+
+.make-layout:has(.make-panel[data-step="5"])>.cup-preview::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #0387ad, #85c3d3 60%, #eff1e5);
+    transition: transform 620ms ease-in-out, opacity 540ms ease;
+    content: "";
+}
+
+.make-panel[data-step="5"] {
+    grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.make-panel[data-step="5"]>.make-header {
+    display: none;
+}
+
+.make-panel[data-step="5"]>.make-actions {
+    grid-row: 2;
+}
+
+.birth-final {
+    grid-row: 1;
+    width: min(100%, 460px);
+    margin-inline: auto;
+    text-align: center;
+}
+
+.birth-final h1 {
+    margin: 0;
+    font-size: clamp(20px, 1.45vw, 29px);
+    font-weight: 400;
+}
+
+.birth-final h1:focus {
+    outline: none;
+}
+
+.birth-intro {
+    margin: clamp(16px, 2.5svh, 32px) 0 0;
+    font-size: clamp(14px, 1.04vw, 20px);
+    line-height: 1.75;
+    word-break: keep-all;
+}
+
+.birth-name-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    margin-top: clamp(14px, 2.4svh, 26px);
+    padding: 5px 8px;
+    border-radius: 12px;
+    background: #d1e5e3;
+}
+
+.birth-name-form input {
+    min-width: 0;
+    width: 100%;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #135d72;
+    font-size: clamp(14px, 1.04vw, 19px);
+    text-align: center;
+}
+
+.birth-name-form input::placeholder {
+    color: #648d97;
+}
+
+.make-page .birth-confirm {
+    min-height: 30px;
+    padding: 4px 13px;
+    color: #fff;
+    background: #0b6982;
+    transition: opacity 220ms ease;
+}
+
+.birth-confirm.is-confirmed {
+    opacity: .46;
+    cursor: default;
+}
+
+.birth-actions {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-top: clamp(27px, 7svh, 78px);
+}
+
+.make-page .birth-action {
+    width: min(100%, 320px);
+    min-height: 36px;
+    color: #135d72;
+    text-shadow: none;
+    background: linear-gradient(180deg, #e8ddea, #fffdee);
+}
+
+/* 같은 잔 SVG 위에 생성용 거품을 겹칩니다. */
+.cup-preview>.birth-orbit {
+    grid-area: 1 / 1;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 380ms ease;
+}
+
+.cup-preview>svg:first-of-type {
+    grid-area: 1 / 1;
+}
+
+.birth-loader {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 2;
+    align-self: center;
+    justify-self: stretch;
+    min-width: 0;
+    padding-inline: 12px;
+    color: #f3faf7;
+    text-align: center;
+    pointer-events: none;
+}
+
+.birth-loader>.brand-logo,
+.birth-loading-message,
+.birth-loader .loading-bubbles {
+    opacity: 0;
+    transform: translateY(9px);
+    transition: opacity 450ms ease, transform 450ms ease;
+}
+
+.birth-loader .brand-logo {
+    height: clamp(116px, 22svh, 254px);
+}
+
+.birth-loading-message {
+    margin: clamp(18px, 4svh, 46px) 0 0;
+    font-size: var(--loading-text-size, 15px);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.birth-loading-message:focus {
+    outline: none;
+}
+
+.birth-loading-message strong {
+    font-weight: 700;
+}
+
+/* "생성완료!"만 은은하게 빛남 */
+.birth-done-glow {
+    display: inline-block;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 6px #ffffffcc, 0 0 14px #bff4ffb3, 0 0 28px #7fe3ff80;
+    animation: birth-done-glow 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes birth-done-glow {
+    from {
+        text-shadow: 0 0 4px #ffffff99, 0 0 10px #bff4ff73, 0 0 20px #7fe3ff4d;
+    }
+
+    to {
+        text-shadow: 0 0 8px #ffffffee, 0 0 20px #bff4ffcc, 0 0 40px #7fe3ffa6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .birth-done-glow {
+        animation: none;
+    }
+}
+
+.birth-loader .loading-bubbles {
+    margin-top: clamp(20px, 4svh, 48px);
+}
+
+.make-panel[data-step="5"] {
+    transition: transform 620ms ease-in-out, opacity 540ms ease;
+}
+
+.make-page.is-birth-loading {
+    overflow: hidden;
+    background: #fcfcfb;
+}
+
+/* 파란 면과 기존 하단 물결을 함께 위로 보냅니다. */
+.make-page.is-birth-loading::before {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    background: var(--water-background);
+    transition: transform 900ms cubic-bezier(.4, 0, .2, 1);
+    content: "";
+}
+
+.make-page.is-birth-loading>.make-wave {
+    transition: transform 900ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.is-birth-loading .cup-preview::before {
+    opacity: 0;
+    transform: translateX(-105%);
+}
+
+.is-birth-loading .make-panel[data-step="5"] {
+    opacity: 0;
+    transform: translateX(105%);
+}
+
+.is-birth-loading .birth-loader>.brand-logo,
+.is-birth-loading .birth-loading-message,
+.is-birth-loading .birth-loader .loading-bubbles {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.is-birth-loading .birth-loader>.brand-logo {
+    transition-delay: 260ms;
+}
+
+.is-birth-loading .birth-loading-message {
+    transition-delay: 350ms;
+}
+
+.is-birth-loading .birth-loader .loading-bubbles {
+    transition-delay: 450ms;
+}
+
+.is-birth-dissolving .cup-preview>svg:first-of-type {
+    animation: birth-cup-erase 1050ms ease-in-out both;
+}
+
+@keyframes birth-cup-erase {
+    from {
+        clip-path: inset(0 0 0 0);
+    }
+
+    to {
+        clip-path: inset(0 0 100% 0);
+    }
+}
+
+
+
+.is-birth-dissolving .birth-loader .loading-bubbles,
+.is-birth-dissolving .birth-loading-message,
+.is-birth-dissolving .birth-loader>.brand-logo {
+    opacity: 0;
+    transform: translateY(-7px);
+}
+
+.is-birth-dissolving .birth-loader .loading-bubbles {
+    transition-delay: 0ms;
+}
+
+.is-birth-dissolving .birth-loading-message {
+    transition-delay: 180ms;
+}
+
+.is-birth-dissolving .birth-loader>.brand-logo {
+    transition-delay: 360ms;
+}
+
+.make-page.is-birth-draining::before,
+.make-page.is-birth-draining>.make-wave {
+    transform: translateY(calc(-1 * var(--birth-rise, 110svh)));
+}
+
+.make-page.is-birth-draining>.make-back {
+    visibility: hidden;
+}
+
+/* 잔 광장으로 넘어가기 직전: 파란 물만 남기고 나머지는 살며시 사라짐 */
+.make-page.is-birth-handoff>.make-back,
+.make-page.is-birth-handoff>.make-back-logo {
+    opacity: 0;
+    transition: opacity 340ms ease;
+    pointer-events: none;
+}
+
+@media (max-width: 700px) {
+    .make-layout:has(.make-panel[data-step="5"]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .birth-loader {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .make-panel[data-step="5"] {
+        grid-row: 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .make-layout,
+    .make-layout:has(.make-panel[data-step="5"])>.cup-preview::before,
+    .make-panel[data-step="5"],
+    .birth-loader>.brand-logo,
+    .birth-loading-message,
+    .birth-loader .loading-bubbles,
+    .make-page.is-birth-loading::before,
+    .make-page.is-birth-loading>.make-wave,
+    .cup-preview>.birth-orbit {
+        transition: none;
+    }
+
+
+}
+
+/* 로딩이 나타나도 두 패널은 각자 원래 그리드 칸에 남습니다. */
+.make-layout {
+    position: relative;
+}
+
+.make-layout:has(.make-panel[data-step="5"])>.cup-preview {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.make-layout:has(.make-panel[data-step="5"])>.make-panel {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.make-layout:has(.make-panel[data-step="5"])>.birth-loader {
+    position: absolute;
+    grid-column: auto;
+    grid-row: auto;
+    inset: 0 8% 0 48%;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 0 12px;
+    pointer-events: none;
+}
+
+.make-layout>.birth-loader[hidden] {
+    display: none !important;
+}
+
+.birth-loader .loading-bubbles {
+    width: min(100%, 310px);
+}
+
+.cup-preview.is-birth-pinned {
+    position: relative;
+}
+
+.cup-preview.is-birth-pinned>svg:first-of-type,
+.cup-preview.is-birth-pinned>.birth-orbit {
+    position: absolute;
+    grid-area: auto;
+    top: var(--birth-cup-top);
+    left: var(--birth-cup-left);
+    width: var(--birth-cup-width);
+    height: var(--birth-cup-height);
+    max-width: none;
+    max-height: none;
+}
+
+.cup-preview.is-birth-pinned>.birth-orbit {
+    overflow: visible;
+    pointer-events: none;
+}
+
+.birth-orbit>g:first-of-type {
+    transition: opacity 320ms ease;
+}
+
+.is-birth-loading .cup-preview::before {
+    transform: translateX(-105%);
+    opacity: 0;
+}
+
+.is-birth-loading .make-panel[data-step="5"] {
+    transform: translateX(105%);
+    opacity: 0;
+}
+
+/* 이전의 직선으로 잘라내는 효과가 남아 있어도 적용하지 않습니다. */
+.is-birth-dissolving .cup-preview>svg:first-of-type {
+    animation: none;
+    clip-path: none;
+}
+
+.is-birth-dissolving .cup-preview>.birth-orbit {
+    opacity: 1;
+}
+
+@media (max-width: 700px) {
+    .make-layout:has(.make-panel[data-step="5"])>.make-panel {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .make-layout:has(.make-panel[data-step="5"])>.birth-loader {
+        grid-column: 1;
+        grid-row: 2;
+        inset: 0 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .birth-orbit>g:first-of-type {
+        transition: none;
+    }
+}
+
+.cup-preview>svg:first-of-type {
+    position: relative;
+    z-index: 1;
+}
+
+.cup-preview>.birth-orbit {
+    z-index: 2;
+    overflow: visible;
+}
+
+.cup-preview>.birth-orbit-rear {
+    z-index: 0;
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+    .make-layout {
+        transition:
+            grid-template-columns 950ms cubic-bezier(.45, 0, .2, 1),
+            gap 950ms cubic-bezier(.45, 0, .2, 1);
+    }
+}
+
+/* 시작 화면 샘플 잔 (파란 박스 자리) */
+.welcome-samples {
+    position: relative;
+    height: clamp(210px, 37svh, 390px);
+    aspect-ratio: 200 / 291;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.welcome-sample {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+}
+
+.welcome-sample svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 돌아가기 버튼 위 로고 (이야기 페이지와 같은 위치) */
+.make-back-logo {
+    position: absolute;
+    z-index: 1;
+    left: clamp(16px, 3.6vw, 74px);
+    bottom: calc(clamp(20px, 3.5svh, 42px) + 48px + clamp(14px, 4.6svh, 52px));
+    display: flex;
+    justify-content: center;
+    width: min(190px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.make-back-logo img {
+    display: block;
+    width: clamp(54px, 6.8vw, 136px);
+    height: auto;
+    max-height: 21svh;
+    object-fit: contain;
+}
+
+/* 최종완성: 태어날 담인 기록지 */
+.birth-record {
+    position: relative;
+    margin-top: clamp(14px, 2.4svh, 26px);
+    padding: clamp(12px, 2.2svh, 26px) clamp(18px, 2.6vw, 44px) clamp(14px, 2.4svh, 28px);
+    border: 1px solid #5f97a8;
+    border-radius: 16px;
+    color: #135d72;
+    background: linear-gradient(180deg, #e8ddea, #fffdee);
+    text-align: left;
+}
+
+/* 오른쪽 위 접힌 모서리: 카드 자체를 대각선으로 잘라 테두리가 남지 않게 하고, 접힌 면을 얹습니다. */
+.birth-record {
+    --fold: clamp(42px, 5.5vw, 76px);
+    clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+
+.birth-record::after {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: var(--fold);
+    height: var(--fold);
+    border-bottom-left-radius: 12px;
+    background: linear-gradient(225deg, transparent 50%, #0b6982 50%);
+    content: "";
+}
+
+.birth-record h2 {
+    margin: 0 0 clamp(14px, 2.6svh, 28px);
+    font-size: clamp(13px, .95vw, 17px);
+    font-weight: 400;
+    text-align: center;
+}
+
+.birth-record-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.birth-record-col {
+    display: grid;
+    align-content: start;
+    gap: clamp(12px, 2.2svh, 24px);
+    min-width: 0;
+}
+
+.birth-record-col:first-child {
+    padding-right: clamp(12px, 2vw, 32px);
+    border-right: 1px dashed #7fa9b6;
+}
+
+.birth-record-col:last-child {
+    grid-template-rows: auto 1fr;
+    padding-left: clamp(12px, 2vw, 32px);
+}
+
+/* 떠올리는 생각들은 왼쪽 '현재 상태' 높이쯤에 놓입니다. */
+.birth-record-col .record-thoughts {
+    align-self: center;
+}
+
+.birth-record h3 {
+    margin: 0 0 6px;
+    font-size: clamp(13px, .95vw, 16px);
+    font-weight: 400;
+}
+
+.birth-record h3::before {
+    margin-right: 10px;
+    content: "•";
+}
+
+.birth-record p {
+    margin: 0;
+    font-size: clamp(11px, .8vw, 14px);
+    line-height: 1.7;
+    white-space: pre-line;
+    word-break: keep-all;
+}
+
+.record-life {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.record-life-gauge {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #d6e5e4;
+    box-shadow: inset 0 0 0 1px #9cc2cb;
+}
+
+.record-life-gauge i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 1.4s cubic-bezier(.3, 0, .2, 1) .3s;
+}
+
+#record-life {
+    flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .record-life-gauge i {
+        transition: none;
+    }
+}
+
+.make-panel[data-step="5"] .birth-final {
+    width: min(100%, 620px);
+}
+
+.make-panel[data-step="5"] .birth-actions {
+    margin-top: clamp(16px, 3svh, 32px);
+}
+
+.make-page #birth-create {
+    width: min(100%, 520px);
+    background: linear-gradient(180deg, #e8ddea, #fffdee);
+}
+
+.make-page #birth-save {
+    width: min(100%, 520px);
+    background: linear-gradient(180deg, #bfe4ee, #fffdee);
+}
+
+@media (max-width: 500px) {
+    .birth-record-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .birth-record-col:first-child {
+        padding: 0 0 16px;
+        border-right: 0;
+        border-bottom: 1px dashed #7fa9b6;
+    }
+
+    .birth-record-col:last-child {
+        padding: 0;
+    }
+}
+
+/* 최종완성 화면이 흰 패널 안에 들어오도록 간격을 줄이고, 그래도 넘치면 패널 안에서 스크롤합니다. */
+.make-panel[data-step="5"] {
+    padding-block: clamp(14px, 2.4svh, 30px) clamp(12px, 2svh, 24px);
+    gap: clamp(8px, 1.4svh, 16px);
+}
+
+.make-panel[data-step="5"]>.birth-final {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.make-panel[data-step="5"]>.birth-final::-webkit-scrollbar {
+    display: none;
+}
+
+/* 내용이 넘칠 때는 위에서부터 보이게 합니다. */
+.make-panel[data-step="5"]>.birth-final>:first-child {
+    margin-top: auto;
+}
+
+.make-panel[data-step="5"]>.birth-final>:last-child {
+    margin-bottom: auto;
+}
+
+.make-panel[data-step="5"] .birth-intro {
+    margin-top: clamp(8px, 1.6svh, 22px);
+    line-height: 1.6;
+}
+
+.make-panel[data-step="5"] .birth-name-form {
+    margin-top: clamp(10px, 1.8svh, 22px);
+}
+
+.make-panel[data-step="5"] .birth-record {
+    margin-top: clamp(10px, 1.8svh, 22px);
+}
+
+.make-panel[data-step="5"] .birth-record h2 {
+    margin-bottom: clamp(10px, 2svh, 24px);
+}
+
+.make-panel[data-step="5"] .birth-record-col {
+    gap: clamp(8px, 1.7svh, 22px);
+}
+
+.make-panel[data-step="5"] .birth-actions {
+    gap: 8px;
+    margin-top: clamp(12px, 2.2svh, 28px);
+}
+
+/* 화면 높이가 낮을 때는 더 촘촘하게 */
+@media (max-height: 800px) {
+    .make-panel[data-step="5"]>.make-actions {
+        padding-top: 26px;
+    }
+
+    .make-panel[data-step="5"] .birth-intro {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .make-panel[data-step="5"] .birth-name-form input {
+        padding-block: 5px;
+    }
+
+    .make-panel[data-step="5"] .birth-record {
+        padding-block: 10px 12px;
+    }
+
+    .make-panel[data-step="5"] .birth-record h2 {
+        margin-bottom: 8px;
+    }
+
+    .make-panel[data-step="5"] .birth-record-col {
+        gap: 6px;
+    }
+
+    .make-panel[data-step="5"] .birth-record h3 {
+        margin-bottom: 2px;
+    }
+
+    .make-panel[data-step="5"] .birth-record p {
+        line-height: 1.45;
+    }
+
+    .make-panel[data-step="5"] .birth-actions {
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .make-panel[data-step="5"] .birth-actions .birth-action {
+        min-height: 32px;
+    }
+}
+
+/* 최종완성: 스크롤 없이 한 화면에 들어오도록 정리 */
+.make-panel[data-step="5"] .birth-record p {
+    line-height: 1.5;
+}
+
+.make-panel[data-step="5"] .birth-record-col {
+    gap: clamp(6px, 1.3svh, 16px);
+}
+
+.make-panel[data-step="5"] .birth-record h3 {
+    margin-bottom: 2px;
+}
+
+.make-panel[data-step="5"] .birth-actions .birth-action {
+    min-height: 34px;
+}
+
+.make-panel[data-step="5"]>.make-actions {
+    padding-top: 26px;
+}
+
+.make-panel[data-step="5"] .birth-record-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+}
+
+/* 접힌 모서리 아래로 글자가 들어가지 않게 */
+.birth-record-col:last-child>section:first-child {
+    padding-right: calc(var(--fold) - clamp(18px, 2.6vw, 44px) + 6px);
+}
+
+.birth-record h3 {
+    white-space: nowrap;
+}
+
+/* 시작 버튼을 누르면 1단계의 왼쪽 잔 배경과 오른쪽 설정 배경이 양쪽에서 가운데로 들어옵니다.
+   (#make-editor가 :target이 되어 처음 보이는 순간에만 한 번 재생됩니다) */
+.make-page {
+    overflow-x: clip;
+    /* 들어오는 동안 화면 밖 부분 때문에 가로 스크롤이 생기지 않게 */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #make-editor:target>.cup-preview {
+        animation: make-enter-left 1600ms cubic-bezier(.16, 1, .3, 1) backwards;
+    }
+
+    #make-editor:target>.make-panel {
+        animation: make-enter-right 1600ms cubic-bezier(.16, 1, .3, 1) 150ms backwards;
+    }
+}
+
+@keyframes make-enter-left {
+    from {
+        opacity: 0;
+        transform: translateX(-45vw);
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes make-enter-right {
+    from {
+        opacity: 0;
+        transform: translateX(45vw);
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* 로딩 화면에서 넘어오는 로고: 이동이 시작되기 전까지 잠깐 숨깁니다. (src/main.js 참고) */
+.logo-handoff .make-back-logo img {
+    visibility: hidden;
+}

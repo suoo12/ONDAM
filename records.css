@@ -1,0 +1,631 @@
+/* ───────────────────────── 담인 인구 기록 공간 ───────────────────────── */
+
+.water-page.records-page {
+    --glow: 0 0 6px #fffae5a6, 0 0 16px #fff7d96b, 0 0 28px #fff7d938;
+    --tile: linear-gradient(180deg, #afdde6, #fbfced);
+
+    --enter: 0ms;
+
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100svh;
+    min-height: 560px;
+    padding: clamp(36px, 9svh, 100px) 0 calc(clamp(20px, 3.5svh, 42px) + 48px + clamp(10px, 2svh, 24px));
+    overflow: hidden;
+}
+
+/* 제목 (은은한 빛) */
+.records-header {
+    width: min(72vw, 1100px);
+    margin-inline: auto;
+    color: #fbfdf6;
+    text-align: center;
+    animation: records-rise 900ms cubic-bezier(.22, .7, .25, 1) calc(var(--enter) + 150ms) backwards;
+}
+
+.records-header h1 {
+    margin: 0;
+    font-size: clamp(18px, 1.45vw, 27px);
+    font-weight: 400;
+    letter-spacing: .04em;
+    text-shadow: var(--glow);
+}
+
+.records-header p {
+    margin: clamp(8px, 1.6svh, 18px) 0 0;
+    font-size: clamp(12px, .85vw, 15px);
+    text-shadow: var(--glow);
+}
+
+.records-wave {
+    display: block;
+    width: 100%;
+    height: clamp(12px, 2svh, 20px);
+    margin-top: clamp(22px, 4.5svh, 50px);
+    overflow: visible;
+    filter: drop-shadow(0 0 4px #fffae599);
+}
+
+.records-wave path {
+    fill: none;
+    stroke: #fbfdf6;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* 칸들이 놓이는 자리 */
+.records-area {
+    position: relative;
+    min-height: 0;
+    margin-top: clamp(14px, 3svh, 36px);
+}
+
+.records-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff66 transparent;
+    /* 맨 아랫줄은 아래쪽이 살짝 흐려짐 → 스크롤하면 완전한 모습 */
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - clamp(60px, 13svh, 140px)), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - clamp(60px, 13svh, 140px)), transparent);
+    transition: opacity 420ms ease, filter 420ms ease, transform 420ms ease;
+}
+
+.records-scroll.is-away {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(.985);
+    pointer-events: none;
+}
+
+.records-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: clamp(10px, 1.2vw, 24px);
+    width: min(70vw, 1100px);
+    margin: 0 auto;
+    padding: 6px 0 clamp(70px, 14svh, 150px);
+    list-style: none;
+}
+
+.records-tile {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    width: 100%;
+    aspect-ratio: 196 / 272;
+    padding: 10% 6% 9%;
+    border: 0;
+    border-radius: clamp(16px, 1.6vw, 28px);
+    color: #13627e;
+    font: inherit;
+    cursor: pointer;
+    background: var(--tile);
+    box-shadow: 0 6px 16px #0a35421a;
+    transition: transform 220ms ease, box-shadow 220ms ease;
+    animation: records-tile-in 700ms cubic-bezier(.2, .8, .3, 1) backwards;
+    animation-delay: calc(var(--enter) + 350ms + var(--order, 0) * 45ms);
+}
+
+.records-grid>li {
+    min-width: 0;
+}
+
+.records-tile svg {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 300 / 520;
+    min-height: 0;
+}
+
+.records-tile-name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(11px, .75vw, 13px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (hover: hover) {
+    .records-tile:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px #0a354226;
+    }
+}
+
+.records-tile:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+/* 생을 마친 담인: 흑백 */
+.records-tile.is-dead svg,
+.records-stage.is-dead svg {
+    filter: grayscale(1);
+    opacity: .8;
+}
+
+.records-tile.is-dead .records-tile-name {
+    color: #5d7a83;
+}
+
+.records-tile.is-leaving {
+    animation: records-tile-out 420ms ease forwards;
+}
+
+.records-empty {
+    margin: clamp(40px, 12svh, 120px) 0 0;
+    color: #fbfdf6;
+    font-size: clamp(13px, .9vw, 16px);
+    text-align: center;
+    text-shadow: var(--glow);
+}
+
+/* ───────── 담인을 눌렀을 때: 왼쪽 잔 + 오른쪽 기록지 ───────── */
+.records-detail {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(16px, 3vw, 60px);
+    width: min(72vw, 1100px);
+    margin-inline: auto;
+}
+
+.records-stage {
+    position: relative;
+    min-height: 0;
+}
+
+.records-stage svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: center;
+}
+
+.records-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: clamp(18px, 4svh, 44px) clamp(18px, 2.4vw, 44px) clamp(16px, 3svh, 34px);
+    border-radius: clamp(22px, 2.2vw, 40px);
+    color: #13627e;
+    background: var(--tile);
+    box-shadow: 0 10px 28px #0a354226;
+}
+
+.records-panel.is-open {
+    animation: records-panel-in 650ms cubic-bezier(.22, .8, .25, 1) 160ms backwards;
+}
+
+.records-panel.is-closing {
+    animation: records-panel-out 380ms ease forwards;
+}
+
+.records-name {
+    margin: 0;
+    font-size: clamp(17px, 1.25vw, 23px);
+    font-weight: 400;
+    text-align: center;
+}
+
+.records-name:focus {
+    outline: none;
+}
+
+/* 기록지 닫기 (X) */
+.records-close {
+    position: absolute;
+    top: clamp(12px, 2.4svh, 24px);
+    right: clamp(12px, 1.6vw, 26px);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #13627e;
+    background: #ffffff8c;
+    box-shadow: 0 0 0 1px #13627e2e, 0 2px 6px #0a35421a;
+    cursor: pointer;
+    transition: transform 180ms ease, background 180ms ease;
+}
+
+.records-close svg {
+    width: 14px;
+    height: 14px;
+}
+
+.records-close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+@media (hover: hover) {
+    .records-close:hover {
+        background: #ffffffd9;
+        transform: rotate(90deg);
+    }
+}
+
+.records-close:focus-visible {
+    outline: 2px solid #12617a;
+    outline-offset: 3px;
+}
+
+/* 기록지 내용 (잔 만들기 최종완성과 같은 항목) */
+.records-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-content: start;
+    min-height: 0;
+    margin-top: clamp(14px, 3svh, 34px);
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.records-col {
+    display: grid;
+    align-content: start;
+    gap: clamp(8px, 1.8svh, 20px);
+    min-width: 0;
+}
+
+.records-col:first-child {
+    padding-right: clamp(10px, 1.4vw, 26px);
+    border-right: 1px dashed #7fa9b6;
+}
+
+.records-col:last-child {
+    padding-left: clamp(10px, 1.4vw, 26px);
+}
+
+.records-sheet h3 {
+    margin: 0 0 3px;
+    font-size: clamp(13px, .9vw, 16px);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.records-sheet h3::before {
+    margin-right: 10px;
+    content: "•";
+}
+
+.records-sheet p {
+    margin: 0;
+    font-size: clamp(11px, .78vw, 14px);
+    line-height: 1.55;
+    white-space: pre-line;
+    word-break: keep-all;
+}
+
+.records-life {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.records-life-gauge {
+    flex: 1 1 auto;
+    min-width: 30px;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #d6e5e4;
+    box-shadow: inset 0 0 0 1px #9cc2cb;
+}
+
+.records-life-gauge i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 1.2s cubic-bezier(.3, 0, .2, 1) .5s;
+}
+
+#detail-life {
+    flex: none;
+}
+
+/* 삭제 / 환생 */
+.records-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 4vw, 70px);
+    margin-top: clamp(14px, 3svh, 30px);
+    padding-inline: clamp(0px, 2vw, 34px);
+}
+
+.records-button {
+    min-height: clamp(34px, 4.6svh, 44px);
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 9px;
+    color: #f4fbfb;
+    font: inherit;
+    font-size: clamp(13px, .95vw, 17px);
+    cursor: pointer;
+    background: #0b6982;
+    transition: filter 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+
+/* 채도 낮은 붉은색 */
+.records-button--delete {
+    background: #a2666a;
+}
+
+.records-button--ghost {
+    color: #13627e;
+    background: #ffffff8c;
+    box-shadow: inset 0 0 0 1px #7fa9b6;
+}
+
+@media (hover: hover) {
+    .records-button:not(:disabled):hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }
+}
+
+.records-button:disabled {
+    opacity: .38;
+    cursor: default;
+}
+
+.records-button:focus-visible {
+    outline: 2px solid #13627e;
+    outline-offset: 3px;
+}
+
+/* 한 번 더 묻는 창 */
+.records-confirm {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    border-radius: inherit;
+    background: #e9f6f566;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    animation: records-fade-in 220ms ease;
+}
+
+.records-confirm-box {
+    width: min(100%, 340px);
+    padding: clamp(18px, 3svh, 28px) clamp(18px, 2vw, 30px);
+    border-radius: 20px;
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff, #f3f8ef);
+    box-shadow: 0 10px 30px #0a35422e, 0 0 0 1px #0a35421a;
+    animation: records-pop 260ms cubic-bezier(.2, .8, .3, 1);
+}
+
+.records-confirm-box p {
+    margin: 0;
+    font-size: clamp(13px, .9vw, 15px);
+    line-height: 1.65;
+    white-space: pre-line;
+}
+
+.records-confirm-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: clamp(14px, 2.6svh, 22px);
+}
+
+/* 돌아가기 (다른 페이지와 같은 자리, 같은 모양) */
+.records-back {
+    position: absolute;
+    left: clamp(16px, 3.6vw, 74px);
+    bottom: clamp(20px, 3.5svh, 42px);
+    z-index: 3;
+    width: min(190px, calc(100vw - 32px));
+    min-height: 48px;
+    font-size: 12px;
+    animation: records-rise 900ms cubic-bezier(.22, .7, .25, 1) calc(var(--enter) + 700ms) backwards;
+}
+
+/* 로딩 화면이 걷히는 동안 기다렸다가 나타남 */
+html.records-fading .water-page.records-page {
+    --enter: 700ms;
+}
+
+html.records-fading,
+html.records-fading body {
+    background: #3eb3d3;
+}
+
+/* ───────── 다른 페이지에서 넘어올 때 / 환생하러 갈 때 로딩 ───────── */
+.records-loading {
+    display: none;
+}
+
+html.records-fading .records-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    background: var(--water-background);
+    pointer-events: none;
+}
+
+html.records-fading .records-loading .loading-content {
+    padding-top: 0;
+    opacity: 1;
+    transform: none;
+}
+
+html.records-fading .records-loading .brand-logo {
+    display: block;
+    margin-inline: auto;
+}
+
+.records-loading.is-fading .loading-content {
+    animation: records-loading-content-out 700ms cubic-bezier(.3, 0, .2, 1) forwards;
+}
+
+.records-loading.is-fading {
+    animation: records-loading-out 1600ms cubic-bezier(.35, 0, .25, 1) 250ms forwards;
+}
+
+.records-loading.is-gone {
+    display: none !important;
+}
+
+@keyframes records-loading-content-out {
+    to {
+        opacity: 0;
+        filter: blur(10px);
+        transform: scale(1.08);
+    }
+}
+
+@keyframes records-loading-out {
+    35% {
+        opacity: .82;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+@keyframes records-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+
+@keyframes records-tile-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(.97);
+    }
+}
+
+@keyframes records-tile-out {
+    to {
+        opacity: 0;
+        transform: scale(.85);
+        filter: blur(3px);
+    }
+}
+
+@keyframes records-panel-in {
+    from {
+        opacity: 0;
+        transform: translateX(36px);
+        filter: blur(4px);
+    }
+}
+
+@keyframes records-panel-out {
+    to {
+        opacity: 0;
+        transform: translateX(28px);
+        filter: blur(4px);
+    }
+}
+
+@keyframes records-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes records-pop {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(.97);
+    }
+}
+
+@media (max-width: 1200px) {
+    .records-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 860px) {
+    .records-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        width: 86vw;
+    }
+
+    .records-detail {
+        grid-template-columns: minmax(0, .7fr) minmax(0, 1fr);
+        width: 90vw;
+    }
+
+    .records-sheet {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .records-col:first-child {
+        padding: 0 0 12px;
+        border-right: 0;
+        border-bottom: 1px dashed #7fa9b6;
+    }
+
+    .records-col:last-child {
+        padding: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .records-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .records-detail {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 30% minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .records-header,
+    .records-tile,
+    .records-back,
+    .records-panel.is-open,
+    .records-confirm,
+    .records-confirm-box {
+        animation: none;
+    }
+
+    .records-scroll,
+    .records-tile,
+    .records-life-gauge i {
+        transition: none;
+    }
+
+    .records-loading.is-fading,
+    .records-loading.is-fading .loading-content {
+        animation-duration: 1ms;
+        animation-delay: 0ms;
+    }
+}

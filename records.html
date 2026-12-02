@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>담인 인구 기록 공간 | 온담</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./records.css" />
+    <script>
+        // 잔 둘러보기·잔 광장에서 넘어왔으면 로딩 화면이 덮인 채로 시작해서 스르륵 사라집니다.
+        try {
+            if (sessionStorage.getItem("ondam-records-loading")) {
+                document.documentElement.classList.add("records-fading");
+            }
+            sessionStorage.removeItem("ondam-records-loading");
+        } catch { }
+    </script>
+</head>
+
+<body>
+    <main class="water-page records-page">
+        <header class="records-header">
+            <h1>담인 인구 기록 공간</h1>
+            <p>태어난 담인들의 정보를 보관합니다.</p>
+
+            <svg class="records-wave" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 2 C100 2 140 12 200 12 S300 2 400 2 S500 12 600 12 S700 2 800 2 S900 12 1000 12" />
+            </svg>
+        </header>
+
+        <section class="records-area" aria-label="태어난 담인들">
+            <!-- 담인 칸: 태어난 차례대로 (담인이 생길 때만 칸이 생김) -->
+            <div class="records-scroll" id="records-scroll">
+                <ul class="records-grid" id="records-grid"></ul>
+                <p class="records-empty" id="records-empty" hidden>아직 태어난 담인이 없어요</p>
+            </div>
+
+            <!-- 담인을 누르면: 왼쪽에 잔, 오른쪽에 기록지 -->
+            <div class="records-detail" id="records-detail" hidden>
+                <div class="records-stage" id="records-stage"></div>
+
+                <article class="records-panel" id="records-panel" aria-labelledby="records-name">
+                    <button class="records-close" id="records-close" type="button" aria-label="기록지 닫기">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 6 L18 18 M18 6 L6 18" />
+                        </svg>
+                    </button>
+                    <h2 class="records-name" id="records-name" tabindex="-1"></h2>
+
+                    <div class="records-sheet">
+                        <div class="records-col">
+                            <section>
+                                <h3>성격</h3>
+                                <p id="detail-personality"></p>
+                            </section>
+                            <section>
+                                <h3>기질</h3>
+                                <p id="detail-temperament"></p>
+                            </section>
+                            <section>
+                                <h3>현재 상태</h3>
+                                <p id="detail-state"></p>
+                            </section>
+                            <section>
+                                <h3>수명</h3>
+                                <p class="records-life">
+                                    <span class="records-life-gauge" aria-hidden="true"><i
+                                            id="detail-life-fill"></i></span>
+                                    <span id="detail-life"></span>
+                                </p>
+                            </section>
+                        </div>
+
+                        <div class="records-col">
+                            <section>
+                                <h3>일어난 사건</h3>
+                                <p id="detail-events"></p>
+                            </section>
+                            <section>
+                                <h3>떠올리는 생각들</h3>
+                                <p id="detail-thoughts"></p>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div class="records-actions">
+                        <button class="records-button records-button--delete" id="records-delete"
+                            type="button">삭제</button>
+                        <button class="records-button" id="records-rebirth" type="button">환생</button>
+                    </div>
+
+                    <!-- 한 번 더 묻기 -->
+                    <div class="records-confirm" id="records-confirm" hidden>
+                        <div class="records-confirm-box" role="alertdialog" aria-modal="true"
+                            aria-labelledby="records-confirm-text">
+                            <p id="records-confirm-text"></p>
+                            <div class="records-confirm-actions">
+                                <button class="records-button records-button--ghost" id="records-confirm-cancel"
+                                    type="button">취소</button>
+                                <button class="records-button" id="records-confirm-ok" type="button"></button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <a class="glass-link make-back records-back" href="./browse.html">돌아가기</a>
+
+        <!-- 다른 페이지에서 넘어올 때: 로딩 화면이 스르륵 사라짐 -->
+        <div class="records-loading" id="records-loading" aria-hidden="true">
+            <div class="loading-content">
+                <img class="brand-logo" src="./ondam-logo.svg" alt="" width="146" height="235" />
+                <p>Loading · · ·</p>
+                <div class="loading-bubbles">
+                    <i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./records.js"></script>
+</body>
+
+</html>

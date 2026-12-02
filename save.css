@@ -1,0 +1,189 @@
+/* ───────────────────────── 잔 이미지 저장 창 ───────────────────────── */
+
+.save-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: #eaf4f652;
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    backdrop-filter: blur(14px) saturate(1.05);
+}
+
+.save-dialog.is-open {
+    animation: save-fade-in 320ms ease both;
+}
+
+.save-dialog.is-closing {
+    animation: save-fade-out 280ms ease both;
+}
+
+/* 흰 세로 창: 화면 높이의 약 84% (잔 미리보기 칸과 비슷한 높이) */
+.save-box {
+    --box-w: min(92vw, 84svh * .648);
+
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: var(--box-w);
+    padding: calc(var(--box-w) * .106) calc(var(--box-w) * .12) calc(var(--box-w) * .11);
+    border-radius: calc(var(--box-w) * .06);
+    color: #13627e;
+    background: linear-gradient(180deg, #ffffff, #fbfbf6 30%, #f0f0e8);
+    box-shadow: 0 18px 50px #0a354238, 0 0 0 1px #0a354212;
+}
+
+.save-dialog.is-open .save-box {
+    animation: save-rise 520ms cubic-bezier(.2, .8, .25, 1) both;
+}
+
+.save-dialog.is-closing .save-box {
+    animation: save-sink 280ms ease both;
+}
+
+/* 닫기 (X): 담인 기록지 닫기와 같은 모양 */
+.save-close {
+    position: absolute;
+    top: calc(var(--box-w) * .03);
+    right: calc(var(--box-w) * .03);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #13627e;
+    background: #ffffff8c;
+    box-shadow: 0 0 0 1px #13627e2e, 0 2px 6px #0a35421a;
+    cursor: pointer;
+    transition: transform 180ms ease, background 180ms ease;
+}
+
+.save-close svg {
+    width: 14px;
+    height: 14px;
+}
+
+.save-close path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+@media (hover: hover) {
+    .save-close:hover {
+        background: #ffffffd9;
+        transform: rotate(90deg);
+    }
+}
+
+.save-close:focus-visible {
+    outline: 2px solid #12617a;
+    outline-offset: 3px;
+}
+
+/* 저장될 잔 카드 */
+.save-card-host {
+    width: 100%;
+}
+
+.save-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1080 / 1526;
+    overflow: hidden;
+    border-radius: calc(var(--box-w) * .075);
+    background: linear-gradient(180deg, #0387ad, #85c3d3 60%, #eff1e5);
+}
+
+.save-card-logo {
+    position: absolute;
+    top: 5%;
+    left: 77%;
+    width: 17.5%;
+    height: auto;
+    opacity: .55;
+    pointer-events: none;
+}
+
+.save-card-cup {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    top: 24%;
+    bottom: 12%;
+}
+
+.save-card-cup svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* 아래 문구 */
+.save-message {
+    margin-top: calc(var(--box-w) * .14);
+    text-align: center;
+}
+
+.save-message p {
+    margin: 0;
+    word-break: keep-all;
+}
+
+.save-title {
+    font-size: clamp(16px, 1.25vw, 22px);
+}
+
+.save-sub {
+    margin-top: 8px !important;
+    font-size: clamp(13px, 1vw, 18px);
+}
+
+@keyframes save-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes save-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes save-rise {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(.97);
+    }
+}
+
+@keyframes save-sink {
+    to {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .save-dialog.is-open,
+    .save-dialog.is-closing,
+    .save-dialog.is-open .save-box,
+    .save-dialog.is-closing .save-box {
+        animation: none;
+    }
+
+    .save-close {
+        transition: none;
+    }
+}

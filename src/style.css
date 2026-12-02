@@ -1,0 +1,594 @@
+:root {
+    --home-text-size: 15px;
+    --glass-text-size: 13px;
+    --loading-text-size: 15px;
+    --water-background: linear-gradient(180deg, #a4d8e4, #76c7dd 34%, #3eb3d3 66%, #0ca1c9);
+
+    font-family: "Gowun Dodum", sans-serif;
+    color: #135d72;
+    background: #13a3c9;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.water-page {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--water-background);
+}
+
+.waterline {
+    position: absolute;
+    inset-inline: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: clamp(40px, 9svh, 106px);
+    fill: #fcfcfb;
+    pointer-events: none;
+}
+
+.waterline--top {
+    top: 0;
+}
+
+.waterline--top path {
+    animation: water-swell 3s ease-in-out infinite alternate;
+}
+
+@keyframes water-swell {
+    from {
+        d: path("M0 30 C120 -15 135 80 310 74 S500 35 690 52 S900 87 1070 56 S1290 26 1440 58 V0 H0 Z");
+    }
+
+    to {
+        d: path("M0 62 C120 88 135 21 310 35 S500 88 690 71 S900 24 1070 42 S1290 85 1440 37 V0 H0 Z");
+    }
+}
+
+.brand {
+    margin: 0;
+}
+
+.brand-logo {
+    display: block;
+    width: auto;
+    height: clamp(128px, 22svh, 254px);
+    max-width: 100%;
+    margin-inline: auto;
+}
+
+.home-content {
+    width: min(100%, 1000px);
+    margin-inline: auto;
+    padding: clamp(105px, 28svh, 340px) 24px 48px;
+    text-align: center;
+}
+
+.tagline {
+    margin: clamp(24px, 4.3svh, 52px) 0 0;
+    color: #f5faf7;
+    font-size: var(--home-text-size);
+    line-height: 1.4;
+    text-shadow: 0 1px 2px #12526760;
+}
+
+.tagline span {
+    display: block;
+    letter-spacing: .2em;
+}
+
+.home-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(10px, 1.4vw, 24px);
+    margin-top: clamp(32px, 7.5svh, 82px);
+}
+
+.glass-link {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-height: 42px;
+    padding: 7px 18px;
+    border: 0;
+    border-radius: 999px;
+    color: #f0fafb;
+    font: inherit;
+    font-size: var(--glass-text-size);
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 0 1px 2px #09374450;
+    cursor: pointer;
+    background:
+        radial-gradient(ellipse at 50% 118%, #e8fcff3b, transparent 68%),
+        linear-gradient(180deg, #0a35421a, #0a35421f 36%, #e9fcff0a);
+    box-shadow:
+        inset 0 2px 5px #e8fcff17,
+        inset 0 -2px 4px #e8fcff1c,
+        inset 4px 0 7px -5px #0a35423b,
+        inset -4px 0 7px -5px #0a35423b,
+        0 0 0 1px #0a35421f,
+        0 3px 6px #0a354214;
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    transition: filter 150ms ease, transform 150ms ease;
+}
+
+.glass-link::before {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(#f8ffffa6, #ddfaff66 12%, #24586530 43%,
+            #13404e40 61%, #c0eaf152 88%, #f4ffff9e);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    content: "";
+}
+
+.glass-link--light {
+    color: #145166;
+    text-shadow: 0 1px 0 #ffffff6b;
+    background:
+        radial-gradient(ellipse at 50% 112%, #ffffff95, transparent 76%),
+        linear-gradient(180deg, #b8e2ecb0, #f5f8e87d);
+}
+
+.home-nav .glass-link {
+    width: min(100%, 180px);
+}
+
+.glass-link:focus-visible {
+    outline: 2px solid #12617a;
+    outline-offset: 4px;
+}
+
+@media (hover: hover) {
+    .glass-link:hover {
+        filter: brightness(1.07);
+        transform: translateY(-1px);
+    }
+}
+
+.glass-link:active {
+    filter: brightness(.97);
+    transform: translateY(1px);
+}
+
+.loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+}
+
+.loading-content {
+    width: min(100%, 460px);
+    color: #eff1e7;
+}
+
+.loading-content p {
+    margin: clamp(24px, 4svh, 48px) 0 0;
+    font-size: var(--loading-text-size);
+}
+
+.loading-content p:focus {
+    outline: 0;
+}
+
+.loading-bubbles {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(8px, 1.1vw, 17px);
+    height: 42px;
+    margin-top: clamp(20px, 3.8svh, 42px);
+}
+
+.loading-bubbles i {
+    --bubble-size: 10px;
+    --bubble-delay: 0s;
+
+    width: var(--bubble-size);
+    aspect-ratio: 1;
+    border: 1px solid #f1fffbe0;
+    border-radius: 50%;
+    background: transparent;
+    animation: loading-bob 900ms ease-in-out var(--bubble-delay) infinite alternate;
+}
+
+.loading-bubbles i:nth-child(3n + 1) {
+    --bubble-size: 14px;
+}
+
+.loading-bubbles i:nth-child(3n + 2) {
+    --bubble-size: 8px;
+}
+
+.loading-bubbles i:nth-child(2n) {
+    --bubble-delay: -.42s;
+}
+
+.loading-bubbles i:nth-child(3n) {
+    --bubble-delay: -.68s;
+}
+
+@keyframes loading-bob {
+    from {
+        transform: translateY(6px);
+    }
+
+    to {
+        transform: translateY(-9px);
+    }
+}
+
+.ondam-cursor-bubble {
+    position: fixed;
+    z-index: 1000;
+    left: var(--bubble-x);
+    top: var(--bubble-y);
+    width: var(--bubble-size);
+    height: var(--bubble-size);
+    border: 1px solid #f8ffffd1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #ffffffd9, transparent 52%);
+    box-shadow: 0 0 0 .75px #1a647a61, inset 0 -1px 2px #1f7e982e;
+    pointer-events: none;
+    animation: cursor-rise var(--bubble-duration) ease-out both;
+}
+
+@keyframes cursor-rise {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.65);
+    }
+
+    18% {
+        opacity: .8;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--bubble-drift)),
+                calc(-50% - 75px)) scale(1.15);
+    }
+}
+
+@media (max-width: 560px) {
+    .home-content {
+        padding-top: clamp(100px, 20svh, 160px);
+    }
+
+    .home-nav {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .waterline path,
+    .loading-bubbles i {
+        animation: none;
+    }
+
+    .ondam-cursor-bubble {
+        display: none;
+    }
+
+    .glass-link {
+        transition: none;
+    }
+}
+
+.loading-screen {
+    --home-logo-top: clamp(105px, 28svh, 340px);
+    --home-logo-height: clamp(128px, 22svh, 254px);
+
+    place-items: start center;
+    padding: 0 24px;
+    background: transparent;
+}
+
+.loading-screen>.waterline,
+.loading-content>.brand-logo {
+    display: none;
+}
+
+.loading-content {
+    padding-top: calc(var(--home-logo-top) + var(--home-logo-height));
+    opacity: 0;
+    transform: translateY(5px);
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.loading-content p {
+    margin-top: clamp(24px, 4.3svh, 52px);
+}
+
+.loading-screen.is-visible .loading-content {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ondam-home .tagline,
+.ondam-home .home-nav {
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.ondam-home.is-leaving .tagline,
+.ondam-home.is-leaving .home-nav {
+    opacity: 0;
+    transform: translateY(5px);
+    pointer-events: none;
+}
+
+@media (max-width: 560px) {
+    .loading-screen {
+        --home-logo-top: clamp(100px, 20svh, 160px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .loading-content,
+    .ondam-home .tagline,
+    .ondam-home .home-nav {
+        transition: none;
+        transform: none;
+    }
+
+    .ondam-home.is-leaving .tagline,
+    .ondam-home.is-leaving .home-nav {
+        transform: none;
+    }
+}
+
+/* 물결 이동은 로딩 화면 안에서 끝납니다. */
+@view-transition {
+    navigation: none;
+}
+
+.ondam-home .tagline,
+.ondam-home .home-nav {
+    transition-duration: 350ms;
+}
+
+.loading-screen .loading-content {
+    transition-duration: 400ms;
+}
+
+.ondam-home>.waterline--top,
+.loading-screen>.route-wave {
+    transition: transform 850ms cubic-bezier(.45, 0, .3, 1);
+}
+
+.loading-screen {
+    overflow: hidden;
+}
+
+.loading-screen>.route-wave {
+    display: block;
+}
+
+.route-wave--top {
+    top: 0;
+}
+
+.route-wave--bottom {
+    bottom: 0;
+    height: clamp(34px, 7.5svh, 90px);
+}
+
+/* 메인 → 잔 만들기 */
+.ondam-home.route-top-exit>.waterline--top {
+    transform: translateY(-102%);
+}
+
+.route-to-make>.route-wave--bottom {
+    transform: translateY(102%);
+}
+
+.route-to-make.route-wave-shifted>.route-wave--bottom {
+    transform: translateY(0);
+}
+
+/* 잔 만들기 → 메인 */
+.loading-screen.route-return {
+    place-items: center;
+    padding: 24px;
+    background: var(--water-background);
+    animation: route-return-reveal 400ms ease-out both;
+}
+
+.route-return .loading-content {
+    padding-top: 0;
+}
+
+.route-return .loading-content>.brand-logo {
+    display: block;
+}
+
+.route-return>.route-wave--top {
+    transform: translateY(-102%);
+}
+
+.route-return>.route-wave--bottom {
+    transform: translateY(0);
+}
+
+.route-return.route-wave-shifted>.route-wave--top {
+    transform: translateY(0);
+}
+
+.route-return.route-wave-shifted>.route-wave--bottom {
+    transform: translateY(102%);
+}
+
+@keyframes route-return-reveal {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ondam-home .tagline,
+    .ondam-home .home-nav,
+    .loading-screen .loading-content,
+    .ondam-home>.waterline--top,
+    .loading-screen>.route-wave {
+        transition: none;
+    }
+
+    .loading-screen.route-return {
+        animation: none;
+    }
+}
+
+.ondam-home.story-transition-active {
+    position: relative;
+}
+
+/* 기존 물결의 출렁임은 계속 재생하고, 상단 물결의 높이만 이동합니다. */
+.ondam-home.story-transition-active>.waterline--top {
+    translate: 0 0;
+    transition: translate 850ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.ondam-home.story-transition-active.story-water-full>.waterline--top {
+    translate: 0 -110%;
+}
+
+.ondam-home.story-transition-active>.home-content {
+    transition: opacity 420ms ease;
+}
+
+.ondam-home.story-home-hidden>.home-content {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 공용 로딩의 로고·문구·물방울은 기존 배치를 사용합니다. */
+#page-loading.story-loading:not([hidden]) {
+    z-index: 100;
+    background: transparent;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 420ms ease;
+}
+
+#page-loading.story-loading>.waterline {
+    visibility: hidden;
+}
+
+#page-loading.story-loading.is-story-fading {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ondam-home>.story-page.story-embedded {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    height: auto;
+    min-height: 0;
+    background: transparent;
+    transition: opacity 420ms ease;
+}
+
+.ondam-home>.story-embedded::before,
+.ondam-home>.story-embedded::after {
+    display: none;
+}
+
+.ondam-home>.story-embedded.is-story-fading {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.story-embedded .story-header,
+.story-embedded .story-reader {
+    animation-delay: 0ms;
+}
+
+.story-embedded .story-home {
+    animation-delay: 550ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ondam-home.story-transition-active>.waterline--top,
+    .ondam-home.story-transition-active>.home-content,
+    .ondam-home>.story-page.story-embedded,
+    #page-loading.story-loading:not([hidden]) {
+        transition: none;
+    }
+}
+
+/* 이야기 왕복 로딩화면: 메인 로고와 같은 자리에 로고·문구·물방울 표시 */
+#page-loading.story-loading:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid !important;
+    visibility: visible !important;
+    background: transparent;
+    opacity: 1;
+    transition: opacity 420ms ease;
+}
+
+#page-loading.story-loading.is-story-fading {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#page-loading.story-loading .loading-content {
+    padding-top: var(--home-logo-top);
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+}
+
+#page-loading.story-loading .loading-content>.brand-logo {
+    display: block !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #page-loading.story-loading:not([hidden]) {
+        transition: none;
+    }
+}
