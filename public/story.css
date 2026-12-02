@@ -1,0 +1,298 @@
+:root {
+    color-scheme: light;
+    font-family: "Gowun Dodum", sans-serif;
+    --story-ink: #fff9eb;
+    --story-chapter-active: #096782;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+.water-page.story-page {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    height: 100dvh;
+    min-height: 320px;
+    padding: 0;
+    overflow: hidden;
+    color: var(--story-ink);
+}
+
+.story-page>.story-waterline {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    display: block;
+    width: 100%;
+    height: clamp(50px, 10vh, 100px);
+    pointer-events: none;
+    transform: translateY(-105%);
+    animation: story-waterline-rise 950ms cubic-bezier(.4, 0, .2, 1) both;
+}
+
+.story-header {
+    position: absolute;
+    inset: clamp(24px, 9.5dvh, 115px) 0 auto;
+    z-index: 1;
+    text-align: center;
+    animation: story-appear 650ms ease 700ms both;
+}
+
+.story-header h1 {
+    margin: 0;
+    font-size: clamp(20px, 1.4vw, 28px);
+    font-weight: 400;
+}
+
+.story-header p {
+    margin: clamp(7px, 1.5dvh, 20px) 0 0;
+    font-size: clamp(12px, .9vw, 17px);
+}
+
+.story-progress {
+    width: min(86%, 1470px);
+    margin: clamp(12px, 3dvh, 38px) auto 0;
+}
+
+.story-track {
+    position: relative;
+    height: clamp(25px, 4.4dvh, 48px);
+}
+
+.story-track svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.story-track path {
+    fill: none;
+    stroke: currentColor;
+    stroke-opacity: .72;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+}
+
+.story-marker {
+    position: absolute;
+    left: 6%;
+    top: 50%;
+    width: clamp(9px, 1vw, 19px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--story-ink);
+    box-shadow: 0 0 12px rgb(255 249 235 / 35%);
+    transform: translate(-50%, -50%);
+}
+
+.story-chapters {
+    display: grid;
+    grid-template-columns: .8fr 4.15fr 4.5fr 3.15fr;
+    gap: clamp(5px, 1.45vw, 30px);
+    margin: clamp(4px, 1.3dvh, 15px) 2% 0 3.4%;
+}
+
+.story-chapters button {
+    min-width: 0;
+    min-height: clamp(25px, 3.2dvh, 36px);
+    padding: 2px 5px;
+    border: 1px solid rgb(255 249 235 / 85%);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(12px, .88vw, 17px);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 240ms ease, border-color 240ms ease;
+}
+
+.story-chapters button[aria-current="true"] {
+    border-color: var(--story-chapter-active);
+    background: var(--story-chapter-active);
+}
+
+.story-reader {
+    position: absolute;
+    inset: 32% 0 11%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-anchor: none;
+    scrollbar-width: none;
+    scroll-snap-type: y mandatory;
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    animation: story-appear 650ms ease 700ms both;
+    scroll-padding-bottom: 28%;
+}
+
+.story-reader::-webkit-scrollbar {
+    display: none;
+}
+
+.story-copy {
+    display: grid;
+    width: min(48%, 990px);
+    margin-inline: auto;
+    padding: var(--space-before, 24dvh) 0 var(--space-after, 24dvh);
+    gap: clamp(22px, 4.5dvh, 58px);
+}
+
+.story-copy p {
+    margin: 0;
+    opacity: var(--paragraph-opacity, .48);
+    font-size: clamp(14px, 1.09vw, 22px);
+    line-height: 1.62;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    transition: text-shadow 220ms ease;
+}
+
+.story-copy p.is-reading {
+    text-shadow:
+        0 0 8px rgb(255 250 229 / 50%),
+        0 0 22px rgb(255 247 217 / 32%);
+}
+
+.story-home {
+    position: absolute;
+    left: clamp(16px, 3.6vw, 74px);
+    bottom: clamp(20px, 3.5dvh, 42px);
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: clamp(14px, 4.6dvh, 52px);
+    animation: story-appear 650ms ease 1370ms both;
+}
+
+.story-home img {
+    display: block;
+    width: clamp(54px, 6.8vw, 136px);
+    height: auto;
+    max-height: 21dvh;
+    object-fit: contain;
+}
+
+.story-home>.glass-link.make-back {
+    justify-self: start;
+    width: min(calc(100vw - 32px), 190px);
+    min-height: 48px;
+    font-size: 12px;
+}
+
+.story-page :focus-visible {
+    outline: 2px solid white;
+    outline-offset: 4px;
+}
+
+.story-reader:focus-visible {
+    outline-offset: -4px;
+}
+
+@keyframes story-waterline-rise {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-105%);
+    }
+}
+
+@keyframes story-appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 760px) {
+    .story-chapters {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-inline: 0;
+    }
+
+    .story-reader {
+        bottom: 15%;
+    }
+
+    .story-copy {
+        width: min(86%, 560px);
+    }
+
+    .story-home {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .story-home img {
+        width: 29px;
+        max-height: 45px;
+    }
+
+    .story-home>.glass-link.make-back {
+        width: min(190px, calc(100vw - 74px));
+    }
+}
+
+@media (max-height: 540px) {
+    .story-header {
+        top: 12px;
+    }
+
+    .story-progress {
+        margin-top: 4px;
+    }
+
+    .story-reader {
+        top: max(35%, 138px);
+        bottom: max(13%, 56px);
+    }
+
+    .story-home {
+        bottom: 8px;
+        gap: 8px;
+    }
+
+    .story-home img {
+        max-height: 9dvh;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .story-page>.story-waterline,
+    .story-header,
+    .story-reader,
+    .story-home {
+        animation: none;
+    }
+
+    .story-chapters button,
+    .story-copy p {
+        transition: none;
+    }
+}
+
+#story-title {
+    text-shadow:
+        0 0 6px rgb(255 250 229 / 65%),
+        0 0 16px rgb(255 247 217 / 42%),
+        0 0 28px rgb(255 247 217 / 22%);
+}
