@@ -6,6 +6,8 @@
    - 마우스 휠 / 방향키 / 오른쪽 아래 지도로 광장을 둘러볼 수 있습니다.
    ───────────────────────────────────────────────────────────── */
 
+import { loadAll, watchAll, addDamin, markDead, setDrained, revive } from "./src/damins.js";
+
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.getElementById("plaza-water");
 const cupLayer = document.getElementById("plaza-cups");
@@ -31,7 +33,6 @@ const REVEAL_HOLD = 320;      // 첫 화면이 그려질 때까지 잠깐
 const REVEAL_LIFT = 1350;     // 물이 걷히는 시간 (gallery.css와 같게)
 const startSeconds = performance.now() / 1000;
 
-const STORE_KEY = "ondam-damins";        // 지금까지 태어난 담인들 (잔 만들기에서 저장)
 const NEW_KEY = "ondam-new-damin";       // 방금 태어난 담인 (이번에 풍덩 들어올 잔)
 const WORLD = 2;                         // 광장 크기: 화면의 몇 배인지
 
@@ -485,43 +486,49 @@ function birthSurface(d) {
 /* 얼음이 녹는 시간: 녹는 속도 0(느림·무거움) = 20분, 100(빠름·가벼움) = 1분 */
 const iceLife = (speed) => 20 * 60 * 1000 * Math.pow(1 / 20, (Number.isFinite(speed) ? speed : 50) / 100);
 
-/* ───────────────────────── 담인 불러오기 ───────────────────────── */
-function loadDamins() {
-    let list = [];
-    let fresh = null;
+/* ───────────────────────── 담인 불러오기 ─────────────────────────
+   모두가 함께 보는 저장소(Firestore)에서 담인들을 불러옵니다.
+   방금 태어난(또는 다시 담긴) 담인은 잔 만들기·기록 공간에서 넘겨받아 바로 풍덩 들어옵니다. */
+const quiet = () => { };     // 저장이 실패해도(인터넷 끊김 등) 광장은 그대로 움직입니다.
 
-    try { list = JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]"); } catch { list = []; }
+async function loadDamins() {
+    let fresh = null;
     try {
         fresh = JSON.parse(sessionStorage.getItem(NEW_KEY) ?? "null");
         sessionStorage.removeItem(NEW_KEY);
     } catch { fresh = null; }
 
-    if (!Array.isArray(list)) list = [];
-    list = list.filter((d) => d?.cup?.silhouette);
-    // 저장 공간이 부족해서 목록에 못 들어간 경우에도 방금 태어난 담인은 보이게
-    if (fresh?.cup && !list.some((d) => d.id === fresh.id)) list.push(fresh);
+    let list = [];
+    try { list = await loadAll(); } catch { list = []; }
+
+    if (fresh?.cup?.silhouette) {
+        const index = list.findIndex((d) => d.id === fresh.id);
+        const saved = index >= 0 ? list[index] : null;
+        if (!saved) {
+            // 잔 만들기에서 저장이 늦어졌으면 여기서 한 번 더 저장
+            addDamin(structuredClone(fresh)).catch(quiet);
+        } else if (saved.dead || saved.createdAt !== fresh.createdAt) {
+            // 기록 공간에서 다시 담은 담인인데 아직 저장소에 반영이 안 됐으면
+            revive(fresh.id, fresh.createdAt).catch(quiet);
+        }
+        const merged = { ...saved, ...fresh, dead: false, diedAt: null, cup: { ...fresh.cup, drained: 0 } };
+        if (index >= 0) list[index] = merged;
+        else list.push(merged);
+    }
 
     const now = Date.now();
     for (const d of list) {
         d.createdAt ??= new Date(now).toISOString();
         d.cup.startSurface = birthSurface(d);          // 태어날 때의 물 높이 (수명 계산 기준)
-        // 광장을 닫아 둔 사이 생을 마친 담인
+        // 아무도 광장을 보지 않는 사이 생을 마친 담인
         if (!d.dead && lifeLeft(d, now) <= 0) {
             d.dead = true;
             d.diedAt = new Date(Date.parse(d.createdAt) + lifeSpan(d)).toISOString();
+            markDead(d.id, d.diedAt).catch(quiet);
         }
     }
 
     return { list, freshId: fresh?.id ?? null };
-}
-
-function saveDamins() {
-    try {
-        // 생을 마친 담인도 기록(담인 기록 공간)에 남도록 전체 목록을 저장합니다.
-        localStorage.setItem(STORE_KEY, JSON.stringify(allDamins));
-    } catch {
-        // 저장할 수 없으면 이번 화면에서만 유지됩니다.
-    }
 }
 
 /* ───────────────────────── 잔 만들기 ───────────────────────── */
@@ -806,8 +813,11 @@ let unit = 1;
 
 function sizeCups() {
     unit = Math.max(78, Math.min(128, view.h * .15)) / 300;
+    for (const c of cups) sizeCup(c);
+}
 
-    for (const c of cups) {
+function sizeCup(c) {
+    {
         const svgW = 300 * unit;
         c.svg.setAttribute("width", svgW);
         c.svg.setAttribute("height", 520 * unit);
@@ -821,10 +831,8 @@ function sizeCups() {
     }
 }
 
-const { list: allDamins, freshId } = loadDamins();
-const cups = allDamins.filter((d) => !d.dead).map(makeCup);
-saveDamins();
-const fresh = cups.find((c) => c.data.id === freshId) ?? null;
+const cups = [];          // 지금 광장에 떠 있는 잔들 (저장소에서 불러오면 채워짐)
+let fresh = null;        // 방금 태어난 담인의 잔
 
 // 이미 있던 잔들은 광장 곳곳에 흩어 놓습니다.
 function scatter() {
@@ -843,9 +851,10 @@ function scatter() {
    잔 광장은 물속입니다. 잔에 얼음을 떨어뜨렸을 때처럼, 새 잔이 위에서 쑥 들어와
    물의 저항에 점점 느려지며 가라앉고, 살짝 더 내려갔다가 둥실 떠올라 자리를 잡습니다.
    움직이는 동안 잔 뒤로 기포가 보글보글 올라옵니다. */
-function startDrop(c, delay) {
-    lookAt(world.w / 2, world.h / 2, true);
-    c.x = cam.x + view.w / 2;
+// follow: 화면을 광장 가운데로 옮겨서 보여 줄지 (다른 사람이 만든 잔은 지금 보는 곳에 그대로 떨어짐)
+function startDrop(c, delay, { follow = true } = {}) {
+    if (follow) lookAt(world.w / 2, world.h / 2, true);
+    c.x = cam.x + view.w * (follow ? .5 : .25 + Math.random() * .5);
     c.y = cam.y - c.h * .7;                                // 화면 위에서 들어옴
     c.vx = 0;
     c.vy = 0;
@@ -939,14 +948,15 @@ function updateDrop(c, now) {
 /* ───────────────────────── 생을 마침 ─────────────────────────
    잔 만들기에서 담인이 생성될 때처럼, 아래에서부터 스르륵 지워지며 작은 빛 알갱이가 흩어지고
    잔에 남아 있던 물빛은 광장의 물로 풀려 돌아갑니다. */
-function die(c) {
+// remote: 다른 기기에서 이미 생을 마쳤다고 알려 온 경우 (다시 저장하지 않음)
+function die(c, { remote = false } = {}) {
     c.dying = true;
     c.left = 0;
     c.data.dead = true;
-    c.data.diedAt = new Date().toISOString();
+    c.data.diedAt ??= new Date().toISOString();
     if (picked === c) closeCard();
     if (held === c) held = null;
-    saveDamins();
+    if (!remote) markDead(c.data.id, c.data.diedAt).catch(quiet);
 
     // 세계의 물로 돌아감: 물빛이 광장에 퍼지고 잔잔한 파장
     for (let i = 0; i < 5; i += 1) {
@@ -1163,7 +1173,8 @@ function release(event) {
         else openCard(press.cup);
     }
     press = null;
-    if (held) saveDamins();      // 줄어든 물 양을 저장
+    // 끌고 다녀서 줄어든 물 양을 저장
+    if (held) setDrained(held.data.id, held.data.cup.drained ?? 0).catch(quiet);
     pointer = null;
     pointerScreen = null;
     held = null;
@@ -1555,9 +1566,70 @@ makeGrid();
 sizeDye();
 sizeCups();
 sizeMap();
-scatter();
-if (fresh) startDrop(fresh, revealing ? REVEAL_HOLD + REVEAL_LIFT * .62 : 750);
-requestAnimationFrame(frame);
+requestAnimationFrame(frame);       // 물은 바로 움직이고, 잔들은 불러오는 대로 나타남
+
+// 방금 태어난 담인이 풍덩 들어올 시각 (파란 물이 걷히는 연출에 맞춰)
+const dropAt = performance.now() + (revealing ? REVEAL_HOLD + REVEAL_LIFT * .62 : 750);
+
+async function boot() {
+    const { list, freshId } = await loadDamins();
+    for (const d of list) {
+        if (d.dead) continue;
+        const c = makeCup(d);
+        sizeCup(c);
+        cups.push(c);
+    }
+    fresh = cups.find((c) => c.data.id === freshId) ?? null;
+    scatter();
+    if (fresh) startDrop(fresh, Math.max(0, dropAt - performance.now()));
+
+    // 다른 사람이 만든 잔도 실시간으로 풍덩
+    watchAll(onRemoteChange);
+}
+
+// 다른 기기에서 바뀐 것 반영
+function onRemoteChange({ type, id, damin }) {
+    const c = cups.find((x) => x.data.id === id);
+
+    if (type === "removed") {
+        if (c && !c.dying) vanish(c);
+        return;
+    }
+    if (!damin) return;
+    damin.cup.startSurface = birthSurface(damin);
+
+    if (c) {
+        if (c.dying) return;
+        if (damin.dead) { c.data.diedAt = damin.diedAt ?? c.data.diedAt; die(c, { remote: true }); return; }
+        // 다른 사람이 끌고 다녀 물이 더 줄었으면 반영
+        if (c !== held && (damin.cup.drained ?? 0) > (c.data.cup.drained ?? 0)) c.data.cup.drained = damin.cup.drained;
+        return;
+    }
+
+    // 새로 태어났거나 다시 담긴 담인: 지금 보고 있는 곳에 풍덩
+    if (damin.dead || lifeLeft(damin) <= 0) return;
+    const cup = makeCup(damin);
+    sizeCup(cup);
+    cups.push(cup);
+    startDrop(cup, 200, { follow: false });
+}
+
+// 기록 공간에서 삭제된 담인: 물처럼 스르륵 사라짐
+function vanish(c) {
+    c.dying = true;
+    if (picked === c) closeCard();
+    if (held === c) held = null;
+    const finish = () => {
+        c.el.remove();
+        const i = cups.indexOf(c);
+        if (i >= 0) cups.splice(i, 1);
+    };
+    if (motion.matches) { finish(); return; }
+    c.el.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(8px)" }],
+        { duration: 700, easing: "ease-in", fill: "forwards" }).finished.then(finish, finish);
+}
+
+boot();
 
 // 파란 물이 위로 걷히며 광장이 드러남
 if (revealing && revealCover) {
@@ -1584,8 +1656,6 @@ if (document.documentElement.classList.contains("plaza-fading") && loadingCover)
     loadingCover?.remove();
 }
 
-// 잠깐 다른 페이지에 갔다 와도(뒤로 가기) 물 양이 남도록
-window.addEventListener("pagehide", saveDamins);
 /* ───────────────────────── 담인 목록 → 담인 기록 공간 (로딩 없이 바로) ───────────────────────── */
 const listButton = document.getElementById("plaza-list");
 let toRecords = false;
@@ -1593,7 +1663,6 @@ let toRecords = false;
 listButton?.addEventListener("click", () => {
     if (toRecords) return;
     toRecords = true;
-    saveDamins();
     // 담인 기록 공간의 돌아가기가 잔 광장으로 돌아오게
     try { sessionStorage.setItem("ondam-records-from", "plaza"); } catch { }
     window.location.assign("./records.html");

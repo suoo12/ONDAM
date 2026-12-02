@@ -3,7 +3,8 @@
    칸을 누르면 잔이 왼쪽으로 자연스럽게 옮겨 가고, 오른쪽에 그 담인의 기록지가 펼쳐집니다.
    기록지 아래의 삭제 / 환생은 한 번 더 물어본 뒤에만 실행됩니다. */
 
-const STORE_KEY = "ondam-damins";       // 지금까지 태어난 담인들
+import { loadAll, removeDamin, revive, isMine } from "./src/damins.js";
+
 const NEW_KEY = "ondam-new-damin";      // 잔 광장에서 풍덩 들어올 담인
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const svgNS = "http://www.w3.org/2000/svg";
@@ -41,26 +42,16 @@ function birthSurface(d) {
 // 얼음이 녹는 시간: 녹는 속도 0 = 20분, 100 = 1분
 const iceLife = (speed) => 20 * 60 * 1000 * Math.pow(1 / 20, (Number.isFinite(speed) ? speed : 50) / 100);
 
-/* ───────── 담인 불러오기 / 저장 ───────── */
-function loadDamins() {
+/* ───────── 담인 불러오기 (모두가 함께 보는 저장소) ───────── */
+async function loadDamins() {
     let list = [];
-    try { list = JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]"); } catch { list = []; }
-    if (!Array.isArray(list)) return [];
-    list = list.filter((d) => d?.cup?.silhouette && Array.isArray(d.cup.waterStops));
+    try { list = await loadAll(); } catch { list = []; }
     for (const d of list) d.cup.startSurface = birthSurface(d);
     return list;
 }
 
-function saveDamins() {
-    try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(damins));
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-let damins = loadDamins();
+let damins = [];
+const quiet = () => { };
 
 /* ───────── 잔 그리기 ───────── */
 let uid = 0;
@@ -102,6 +93,7 @@ function cupMarkup(data) {
   <g clip-path="url(#${id("clip")})">
     ${left > 0 ? `<path class="rec-water" fill="url(#${id("water")})" opacity=".88" d="${waterPath(surface)}" />` : ""}
     <g class="rec-ice"></g>
+    <g class="rec-foam"></g>
     <path d="${cup.rim}" fill="url(#${id("rim")})" />
   </g>
   <use href="#${id("shape")}" fill="none" stroke="#376473" stroke-width="1" vector-effect="non-scaling-stroke" />
@@ -154,8 +146,13 @@ function addIce(svg, data) {
         image.setAttribute("y", "-50");
         image.setAttribute("width", "100");
         image.setAttribute("height", "100");
+        const base = {
+            x: p.x, y, angle: (p.angle ?? 0) * 180 / Math.PI, scale: size / 100,
+            floating: k > .5, phase: Math.random() * Math.PI * 2
+        };
+        image.ondamBase = base;          // 정보 보기에서 살랑살랑 움직일 때 기준 위치
         image.setAttribute("transform",
-            `translate(${p.x} ${y.toFixed(1)}) rotate(${((p.angle ?? 0) * 180 / Math.PI).toFixed(1)}) scale(${(size / 100).toFixed(3)})`);
+            `translate(${p.x} ${y.toFixed(1)}) rotate(${base.angle.toFixed(1)}) scale(${base.scale.toFixed(3)})`);
         image.setAttribute("opacity", Math.min(1, left / .12).toFixed(3));
         layer.append(image);
 
@@ -194,7 +191,11 @@ function renderGrid() {
     empty.hidden = damins.length > 0;
 }
 
-renderGrid();
+// 불러오는 대로 칸이 생김
+loadDamins().then((list) => {
+    damins = list;
+    renderGrid();
+});
 
 /* ───────── 기록지 열기 / 닫기 ───────── */
 const detail = document.getElementById("records-detail");
@@ -235,6 +236,15 @@ function fillRecord(d) {
     gauge.style.transition = "";
     gaugeFilled = false;
     requestAnimationFrame(() => updateLife(d));
+
+    // 삭제는 이 브라우저에서 만든 담인만 (누가 만들었는지는 화면에 보이지 않음)
+    deleteButton.disabled = true;
+    deleteButton.title = "";
+    isMine(d).then((mine) => {
+        if (current?.data !== d) return;
+        deleteButton.disabled = !mine;
+        deleteButton.title = mine ? "" : "내가 만든 담인만 삭제할 수 있어요";
+    });
 }
 
 // 게이지 너비: 태어날 때의 물높이(기록지) × 남은 생. 생을 마치면 비어 있음.
@@ -272,6 +282,7 @@ setInterval(() => {
     if (wasAlive && isDead(current.data)) {
         current.svg.querySelector(".rec-water")?.remove();
         current.svg.querySelector(".rec-ice")?.replaceChildren();
+        current.svg.querySelector(".rec-foam")?.replaceChildren();
         current.tile.classList.add("is-dead");
         const tileSvg = current.tile.querySelector("svg");
         tileSvg.querySelector(".rec-water")?.remove();
@@ -295,6 +306,79 @@ function flipFrom(from, to) {
     return `translate(${dx}px, ${dy}px) scale(${s})`;
 }
 
+/* 정보 보기의 잔: 수면이 찰랑이고, 얼음이 살랑이고, 물거품(생각)이 피어올랐다 사라짐 (칸 상태에서는 멈춰 있음) */
+const FOAM_MAX = [3, 7, 12];
+const FOAM_EVERY = [1100, 560, 300];
+
+function foamSpot(d, shape, surface) {
+    const { bottom } = d.cup;
+    const width = d.cup.width ?? 120;
+    const safeTop = surface + 3 + (d.cup.wave ?? 0) * 8;
+    const depth = bottom - surface;
+    const endY = bottom - depth * .08;
+    if (depth <= 8) return null;
+
+    const inside = (x, y, pad) => {
+        for (let k = 0; k < 12; k += 1) {
+            const a = k / 12 * Math.PI * 2;
+            try {
+                if (!shape.isPointInFill(new DOMPoint(x + Math.cos(a) * pad, y + Math.sin(a) * pad))) return false;
+            } catch { return true; }
+        }
+        return true;
+    };
+
+    for (let attempt = 0; attempt < 16; attempt += 1) {
+        const size = Math.min(16 + Math.random() * 28, (endY - safeTop) * .7, width * .48);
+        if (size < 6) return null;
+        const half = size * .52 + 2;
+        const startY = safeTop + half;
+        if (startY >= endY) continue;
+
+        const x = 150 - width / 2 + Math.random() * width;
+        const y = startY + Math.random() * (endY - startY);
+        const drift = (Math.random() - .5) * 9;
+        const rise = Math.min(13 + Math.random() * 24, y - half - safeTop);
+        if (rise < 0) continue;
+
+        const pad = size * .52 + 1.5;
+        if (inside(x, y, pad) && inside(x + drift, y - rise, pad)) return { x, y, size, drift, rise };
+    }
+    return null;
+}
+
+function spawnFoam(d, svg, surface, foam) {
+    const shape = svg.querySelector("defs path");
+    const layer = svg.querySelector(".rec-foam");
+    const spot = shape && layer ? foamSpot(d, shape, surface) : null;
+    if (!spot) return;
+
+    const { x, y, size, drift, rise } = spot;
+    const file = foam.files[Math.floor(Math.random() * foam.files.length)];
+    const node = document.createElementNS(svgNS, "g");
+    const image = document.createElementNS(svgNS, "image");
+    node.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    image.setAttribute("href", `./foam/${file}.svg`);
+    image.setAttribute("x", -size / 2);
+    image.setAttribute("y", -size / 2);
+    image.setAttribute("width", size);
+    image.setAttribute("height", size);
+    node.append(image);
+    layer.append(node);
+    foam.live += 1;
+
+    image.style.transformOrigin = "0px 0px";
+    image.animate([
+        { opacity: 0, transform: "translate(0px, 2px) scale(.55)" },
+        { opacity: .94, transform: "translate(0px, -3px) scale(.93)", offset: .22 },
+        { opacity: .82, transform: `translate(${drift * .6}px, ${-rise * .68}px) scale(1.04)`, offset: .72 },
+        { opacity: 0, transform: `translate(${drift}px, ${-rise}px) scale(.8)` }
+    ], { duration: 1450 + Math.random() * 1050, easing: "ease-in-out", fill: "both" }).onfinish = () => {
+        node.remove();
+        foam.live -= 1;
+    };
+}
+
 function animateStageWater(d, svg) {
     cancelAnimationFrame(waveFrame);
     const water = svg.querySelector(".rec-water");
@@ -303,11 +387,41 @@ function animateStageWater(d, svg) {
     const begin = performance.now();
     const start = d.cup.startSurface ?? d.cup.surface;
     const fillNode = svg.querySelector(".rec-water-fill");
+    const ice = [...svg.querySelectorAll(".rec-ice image")].filter((image) => image.ondamBase);
+    const foam = {
+        files: (d.cup.foam?.files ?? []).filter((n) => Number.isFinite(n)),
+        amount: Math.min(2, Math.max(0, Number(d.cup.foam?.amount ?? 1))),
+        live: 0,
+        next: 0
+    };
+
     const tick = (now) => {
+        const seconds = (now - begin) / 1000;
+        const left = lifeLeft(d);
+
+        // 생을 마치면 물·얼음·물거품이 모두 사라짐 (1초마다 도는 updateLife가 정리)
+        if (left <= 0 || !water.isConnected) return;
+
         // 남은 생만큼 물높이도 실시간으로 (조금씩 낮아짐)
-        const surface = d.cup.bottom - (d.cup.bottom - start) * lifeLeft(d);
-        water.setAttribute("d", waterPath(surface, (now - begin) / 1000, amp));
+        const surface = d.cup.bottom - (d.cup.bottom - start) * left;
+        water.setAttribute("d", waterPath(surface, seconds, amp));
         fillNode?.setAttribute("y1", surface.toFixed(1));
+
+        // 얼음: 뜬 얼음은 수면을 따라 둥실, 가라앉은 얼음은 아주 조금만 흔들림
+        for (const image of ice) {
+            const b = image.ondamBase;
+            const bob = Math.sin(seconds * (b.floating ? 1.4 : .9) + b.phase) * (b.floating ? Math.min(2.2, amp * .7) : .6);
+            const tilt = Math.sin(seconds * (b.floating ? 1.1 : .8) + b.phase) * (b.floating ? 3 : 1.2);
+            image.setAttribute("transform",
+                `translate(${b.x} ${(b.y + bob).toFixed(1)}) rotate(${(b.angle + tilt).toFixed(1)}) scale(${b.scale.toFixed(3)})`);
+        }
+
+        // 물거품: 고른 생각들이 생각의 양만큼 피어오름
+        if (foam.files.length && now >= foam.next && foam.live < FOAM_MAX[foam.amount]) {
+            foam.next = now + FOAM_EVERY[foam.amount] * (.7 + Math.random() * .6);
+            spawnFoam(d, svg, surface, foam);
+        }
+
         waveFrame = requestAnimationFrame(tick);
     };
     waveFrame = requestAnimationFrame(tick);
@@ -470,7 +584,7 @@ confirmOk.addEventListener("click", () => {
 
 /* ───────── 삭제 ───────── */
 deleteButton.addEventListener("click", () => {
-    if (!current || busy) return;
+    if (!current || busy || deleteButton.disabled) return;
     askConfirm({
         text: "정말로 삭제하시겠습니까?\n삭제하면 복구가 불가능합니다.",
         ok: "삭제",
@@ -484,7 +598,11 @@ function removeCurrent() {
     if (!current) return;
     const { data, tile } = current;
     damins = damins.filter((d) => d.id !== data.id);
-    saveDamins();
+    // 저장소에서 삭제 (실패하면 목록을 다시 불러와 원래대로)
+    removeDamin(data.id).catch(async () => {
+        damins = await loadDamins();
+        if (!current) renderGrid();
+    });
 
     // 잔 광장으로 들어가려던 담인이었다면 그것도 지움
     try {
@@ -543,18 +661,18 @@ function rebirth() {
     d.cup.drained = 0;
     d.cup.startSurface = birthSurface(d);      // 광장에서 줄어든 물이 아니라 태어날 때의 물높이로
     d.cup.surface = d.cup.startSurface;
-    saveDamins();
 
     try {
         sessionStorage.setItem(NEW_KEY, JSON.stringify(d));
         sessionStorage.setItem("ondam-plaza-reveal", "1");   // 잔 광장에서 파란 물이 걷히고 잔이 풍덩
     } catch { }
 
-    goWithLoading("./gallery.html");
+    // 저장소에 '다시 담김'을 저장하는 동안 로딩 화면 (늦어지면 잔 광장이 한 번 더 저장합니다)
+    goWithLoading("./gallery.html", null, revive(d.id, d.createdAt).catch(quiet));
 }
 
 /* ───────── 다른 페이지로 (물빛 로딩) ───────── */
-function goWithLoading(href, flag) {
+function goWithLoading(href, flag, task = null) {
     const screen = document.createElement("div");
     screen.className = "water-page loading-screen is-visible route-return";
     screen.innerHTML = `
@@ -573,7 +691,10 @@ function goWithLoading(href, flag) {
     if (flag) {
         try { sessionStorage.setItem(flag, "1"); } catch { }
     }
-    setTimeout(() => window.location.assign(href), motion.matches ? 250 : 1450);
+    const minimum = new Promise((resolve) => setTimeout(resolve, motion.matches ? 250 : 1450));
+    const limit = new Promise((resolve) => setTimeout(resolve, 3500));
+    Promise.all([minimum, Promise.race([task ?? Promise.resolve(), limit])])
+        .then(() => window.location.assign(href));
 }
 
 // 뒤로 가기로 돌아왔을 때 로딩 화면이 남아 있지 않게
@@ -582,9 +703,11 @@ window.addEventListener("pageshow", (event) => {
     page.inert = false;
     leaving = false;
     if (event.persisted) {
-        damins = loadDamins();
         if (current) closeDetail();
-        renderGrid();
+        loadDamins().then((list) => {
+            damins = list;
+            renderGrid();
+        });
     }
 });
 

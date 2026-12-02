@@ -799,9 +799,8 @@ function renderBirthRecord() {
 
 
 /* 담인 생성 → 잔 광장
-   생성 연출이 끝나면 완성한 잔을 저장하고 잔 광장(gallery.html)으로 넘어갑니다.
+   생성 연출이 끝나면 완성한 잔을 모두가 함께 보는 저장소(Firestore)에 저장하고 잔 광장(gallery.html)으로 넘어갑니다.
    잔 광장에서는 이 잔이 위에서 풍덩 빠지듯 들어옵니다. */
-const daminStoreKey = "ondam-damins";     // 지금까지 태어난 담인 목록
 const newDaminKey = "ondam-new-damin";    // 방금 태어난 담인 (잔 광장에서 풍덩 들어올 잔)
 
 // 경로 숫자를 소수 첫째 자리까지만 남겨 저장 용량을 줄입니다.
@@ -812,11 +811,13 @@ function snapshotDamin(name) {
     if (!shape || !lastWaterShape) return null;
 
     const text = (id) => byId(id)?.textContent.trim() ?? "";
+    const now = new Date().toISOString();
 
     return {
         id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
         name,
-        createdAt: new Date().toISOString(),
+        bornAt: now,          // 처음 태어난 시각 (기록 공간의 순서)
+        createdAt: now,       // 이번 생이 시작된 시각 (수명 계산)
         cup: {
             silhouette: trimPath(shape.silhouette),
             rim: trimPath(shape.rim),
@@ -843,24 +844,23 @@ function snapshotDamin(name) {
     };
 }
 
-birthEditor.addEventListener("ondam-creation-finished", (event) => {
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+birthEditor.addEventListener("ondam-creation-finished", async (event) => {
     const damin = snapshotDamin(event.detail?.name ?? "");
 
     if (damin) {
+        // 잔 광장에서 바로 풍덩 들어오도록 넘겨 두고 (저장이 늦어져도 잔 광장이 한 번 더 저장합니다)
         try {
             sessionStorage.setItem(newDaminKey, JSON.stringify(damin));
         } catch {
-            // 저장할 수 없으면 잔 광장에 새 잔이 나타나지 않습니다.
+            // 저장할 수 없으면 잔 광장에 새 잔이 바로 나타나지 않습니다.
         }
 
-        try {
-            const list = JSON.parse(localStorage.getItem(daminStoreKey) ?? "[]");
-            const saved = Array.isArray(list) ? list : [];
-            saved.push(damin);
-            localStorage.setItem(daminStoreKey, JSON.stringify(saved.slice(-80)));
-        } catch {
-            // 저장 공간이 부족해도 방금 태어난 담인은 잔 광장에 나타납니다.
-        }
+        // 모두가 함께 보는 저장소에 저장 (인터넷이 느려도 오래 기다리지 않고 넘어갑니다)
+        // 저장소 연결은 이때만 불러와서, 연결에 문제가 있어도 잔 만들기 화면은 그대로 동작합니다.
+        const save = import("./src/damins.js").then(({ addDamin }) => addDamin(damin));
+        await Promise.race([save.catch(() => { }), wait(2500)]);
     }
 
     try {

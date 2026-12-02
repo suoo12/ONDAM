@@ -5,19 +5,12 @@
    - 잔 광장 카드를 누르면 물빛 로딩 화면을 거쳐 잔 광장으로 갑니다.
    ───────────────────────────────────────────────────────────── */
 
+import { loadAll } from "./src/damins.js";
+
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const STORE_KEY = "ondam-damins";      // 잔 만들기에서 저장한 담인 목록 (태어난 차례)
 
-function loadDamins() {
-    try {
-        const list = JSON.parse(localStorage.getItem(STORE_KEY) ?? "[]");
-        return Array.isArray(list) ? list.filter((d) => d?.cup?.waterStops?.length) : [];
-    } catch {
-        return [];
-    }
-}
-
-const damins = loadDamins();
+// 모두가 함께 보는 저장소에서 불러온 담인들 (태어난 차례)
+let damins = [];
 
 // 잔 광장과 같은 수명 계산 (물이 꽉 찬 담인 30분, 중간 15분, 끌고 다닌 만큼 더 빨리)
 const LIFE_FULL_MS = 30 * 60 * 1000;
@@ -84,21 +77,23 @@ function renderCensus() {
     layoutCensus();
 }
 
-renderCensus();
-
 /* ───────────────────────── 왼쪽: 잔 광장 지도 ───────────────────────── */
 const map = document.getElementById("browse-map");
 const ctx = map.getContext("2d");
 let scale = 1;
 
 // 광장에서처럼 각자 다른 길(안쪽~바깥쪽)을 따라 시계 방향으로 천천히 돕니다.
-const walkers = damins.filter((d) => !isDead(d)).map((d, index) => ({
-    stops: stopsOf(d),
-    lane: .22 + ((index * 0.618) % 1) * .7,
-    angle: Math.random() * Math.PI * 2,
-    speed: .045 + Math.random() * .03,
-    wobble: Math.random() * 10
-}));
+let walkers = [];
+
+function makeWalkers() {
+    walkers = damins.filter((d) => !isDead(d)).map((d, index) => ({
+        stops: stopsOf(d),
+        lane: .22 + ((index * 0.618) % 1) * .7,
+        angle: Math.random() * Math.PI * 2,
+        speed: .045 + Math.random() * .03,
+        wobble: Math.random() * 10
+    }));
+}
 
 function sizeMap() {
     scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -165,6 +160,16 @@ function frame(time) {
 
 sizeMap();
 requestAnimationFrame(frame);
+
+// 불러오는 대로 동그라미와 지도 속 담인들이 나타남
+loadAll()
+    .then((list) => { damins = list; })
+    .catch(() => { damins = []; })
+    .finally(() => {
+        renderCensus();
+        makeWalkers();
+        if (motion.matches) drawMap(0);
+    });
 
 window.addEventListener("resize", () => {
     sizeMap();
