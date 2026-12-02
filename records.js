@@ -260,7 +260,7 @@ function updateLife(d) {
 
     // 환생은 생을 마친 담인만
     rebirthButton.disabled = !dead;
-    rebirthButton.title = dead ? "" : "생을 마친 담인만 환생할 수 있어요";
+    rebirthButton.title = dead ? "" : "생을 마친 담인만 되살릴 수 있어요";
     stage.classList.toggle("is-dead", dead);
 }
 
@@ -522,8 +522,8 @@ function removeCurrent() {
 rebirthButton.addEventListener("click", () => {
     if (!current || busy || rebirthButton.disabled) return;
     askConfirm({
-        text: "잔 광장으로 다시 생성됩니다.\n환생하시겠습니까?",
-        ok: "환생",
+        text: "잔 광장으로 다시 생성됩니다.\n되살리시겠습니까?",
+        ok: "되살리기",
         danger: false,
         from: rebirthButton,
         action: rebirth

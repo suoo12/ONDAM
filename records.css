@@ -437,8 +437,8 @@
     left: clamp(16px, 3.6vw, 74px);
     bottom: clamp(20px, 3.5svh, 42px);
     z-index: 3;
-    width: min(170px, calc(100vw - 32px));
-    min-height: 42px;
+    width: min(190px, calc(100vw - 32px));
+    min-height: 48px;
     font-size: 12px;
     animation: records-rise 900ms cubic-bezier(.22, .7, .25, 1) calc(var(--enter) + 700ms) backwards;
 }

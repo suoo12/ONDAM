@@ -185,8 +185,8 @@ body {
 
 .story-home>.glass-link.make-back {
     justify-self: start;
-    width: min(calc(100vw - 32px), 170px);
-    min-height: 42px;
+    width: min(calc(100vw - 32px), 190px);
+    min-height: 48px;
     font-size: 12px;
 }
 
@@ -247,7 +247,7 @@ body {
     }
 
     .story-home>.glass-link.make-back {
-        width: min(170px, calc(100vw - 74px));
+        width: min(190px, calc(100vw - 74px));
     }
 }
 

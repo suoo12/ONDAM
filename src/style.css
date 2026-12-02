@@ -1,14 +1,7 @@
 :root {
-    --home-text-size: 15px;
+    --home-text-size: 16.5px;
     --glass-text-size: 13px;
     --loading-text-size: 15px;
-    /* 메인 화면: 로고·문구·버튼 묶음이 화면 세로 정중앙에 오도록 위 여백을 계산 */
-    --home-logo-height: clamp(128px, 22svh, 254px);
-    --home-tag-gap: clamp(24px, 4.3svh, 52px);
-    --home-nav-gap: clamp(32px, 7.5svh, 82px);
-    --home-nav-height: 38px;
-    --home-stack: calc(var(--home-logo-height) + var(--home-tag-gap) + var(--home-text-size) * 2.8 + var(--home-nav-gap) + var(--home-nav-height));
-    --home-logo-top: max(72px, calc((100svh - var(--home-stack)) / 2));
     --water-background: linear-gradient(180deg, #a4d8e4, #76c7dd 34%, #3eb3d3 66%, #0ca1c9);
 
     font-family: "Gowun Dodum", sans-serif;
@@ -79,7 +72,7 @@ input {
 .brand-logo {
     display: block;
     width: auto;
-    height: var(--home-logo-height);
+    height: clamp(128px, 22svh, 254px);
     max-width: 100%;
     margin-inline: auto;
 }
@@ -87,12 +80,12 @@ input {
 .home-content {
     width: min(100%, 1000px);
     margin-inline: auto;
-    padding: var(--home-logo-top) 24px 48px;
+    padding: clamp(105px, 28svh, 340px) 24px 48px;
     text-align: center;
 }
 
 .tagline {
-    margin: var(--home-tag-gap) 0 0;
+    margin: clamp(24px, 4.3svh, 52px) 0 0;
     color: #f5faf7;
     font-size: var(--home-text-size);
     line-height: 1.4;
@@ -102,8 +95,6 @@ input {
 .tagline span {
     display: block;
     letter-spacing: .2em;
-    /* 마지막 글자 뒤 자간만큼 보정해서 가운데 정렬 */
-    padding-left: .2em;
 }
 
 .home-nav {
@@ -111,7 +102,7 @@ input {
     flex-wrap: wrap;
     justify-content: center;
     gap: clamp(10px, 1.4vw, 24px);
-    margin-top: var(--home-nav-gap);
+    margin-top: clamp(32px, 7.5svh, 82px);
 }
 
 .glass-link {
@@ -169,10 +160,9 @@ input {
 }
 
 .home-nav .glass-link {
-    width: min(100%, 160px);
-    min-height: var(--home-nav-height);
-    padding: 6px 16px;
-    font-size: 12.5px;
+    width: min(100%, 196px);
+    min-height: 46px;
+    font-size: 14px;
 }
 
 .glass-link:focus-visible {
@@ -323,6 +313,9 @@ input {
 }
 
 .loading-screen {
+    --home-logo-top: clamp(105px, 28svh, 340px);
+    --home-logo-height: clamp(128px, 22svh, 254px);
+
     place-items: start center;
     padding: 0 24px;
     background: transparent;

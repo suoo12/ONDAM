@@ -212,8 +212,8 @@
 /* 돌아가기 (다른 페이지와 같은 자리, 같은 모양) */
 .browse-back {
     justify-self: start;
-    width: min(100%, 170px);
-    min-height: 42px;
+    width: min(100%, 190px);
+    min-height: 48px;
     font-size: 12px;
     animation: browse-card-in 1100ms cubic-bezier(.22, .7, .25, 1) 1750ms backwards;
 }
