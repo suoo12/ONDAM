@@ -296,3 +296,19 @@
         grid-template-columns: 1fr;
     }
 }
+/* 3단계: 얼음 설명 버튼과 얼음 선택 창이 겹치지 않게 간격을 줄이고, 선택 창 높이를 조금 낮춤 */
+.make-panel[data-step="3"] .ice-guide-trigger {
+    margin-top: clamp(8px, 1.5svh, 18px);
+}
+
+.make-panel[data-step="3"] .ice-card {
+    padding-block: clamp(10px, 2svh, 22px);
+}
+
+.make-panel[data-step="3"] .ice-list {
+    height: clamp(44px, 8.5svh, 92px);
+}
+
+.make-panel[data-step="3"] .ice-controls {
+    gap: clamp(6px, 1.1svh, 14px);
+}
