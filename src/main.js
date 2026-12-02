@@ -5,6 +5,13 @@ const makePage = document.querySelector(".make-page, .story-page, .plaza-page, .
 const backLink = makePage?.querySelector("a.make-back");
 const welcome = document.getElementById("make-welcome");
 
+// 메인 화면: 샘플 잔들이 떠다님 (메인에서만 불러옴)
+if (home) {
+    import("./home-floaters.js")
+        .then(({ startHomeFloaters }) => startHomeFloaters(home))
+        .catch(() => { });
+}
+
 const homeFadeMs = 350;
 const loadingFadeMs = 400;
 const loadingHoldMs = 750;

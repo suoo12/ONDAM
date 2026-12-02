@@ -594,3 +594,73 @@ input {
         transition: none;
     }
 }
+/* ───────── 메인 화면: 떠다니는 샘플 잔 ───────── */
+.home-floaters {
+    position: absolute;
+    inset: 0;
+    z-index: -1;            /* 위쪽 물결(하늘)보다 아래, 물 배경보다 위 */
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 420ms ease;
+}
+
+.home-floater {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+}
+
+/* 멀리 있는 잔일수록 흐리게 (나타나고 사라지는 투명도는 바깥 상자가 맡음) */
+.home-floater-cup {
+    width: 100%;
+    height: 100%;
+    opacity: var(--floater-opacity, .7);
+}
+
+.home-floater-cup svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* 다른 화면으로 넘어갈 때는 버튼·문구와 함께 사라짐 */
+.ondam-home.is-leaving>.home-floaters,
+.ondam-home.story-home-hidden>.home-floaters,
+.ondam-home.route-top-exit>.home-floaters {
+    opacity: 0;
+}
+
+/* 가라앉는 잔에서 생기는 물방울 (마우스 물방울과 같은 모양) */
+.home-floater-bubble {
+    position: absolute;
+    border: 1px solid #f8ffffd1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #ffffffd9, transparent 52%);
+    box-shadow: 0 0 0 .75px #1a647a61, inset 0 -1px 2px #1f7e982e;
+    pointer-events: none;
+    animation: floater-bubble-rise var(--bubble-duration, 1800ms) ease-out both;
+}
+
+@keyframes floater-bubble-rise {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.6);
+    }
+
+    20% {
+        opacity: var(--bubble-alpha, .8);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--bubble-drift)), calc(-50% - var(--bubble-rise))) scale(1.15);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-floater-bubble {
+        display: none;
+    }
+}
