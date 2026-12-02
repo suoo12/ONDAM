@@ -1,0 +1,155 @@
+/* 잔 SVG 내보내기 (작업용 페이지) */
+:root {
+    color: #13627e;
+    font-family: "Gowun Dodum", sans-serif;
+    background: #f4f6f1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 32px clamp(16px, 4vw, 56px) 64px;
+}
+
+.export-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 400;
+}
+
+.export-header>p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    opacity: .8;
+}
+
+.export-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px 32px;
+    margin-top: 22px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 10px #0a35420f;
+}
+
+.export-options fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+}
+
+.export-options legend {
+    margin-bottom: 6px;
+    font-size: 12px;
+    opacity: .7;
+}
+
+.export-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.export-check {
+    padding-left: 12px;
+    border-left: 1px solid #cfe0e0;
+}
+
+.export-all {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+button {
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    background: #0b6982;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: progress;
+}
+
+#export-status {
+    font-size: 13px;
+}
+
+.export-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+    margin-top: 24px;
+}
+
+.export-empty {
+    grid-column: 1 / -1;
+    margin: 40px 0;
+    text-align: center;
+    opacity: .7;
+}
+
+.export-card {
+    display: grid;
+    grid-template-rows: 280px auto auto;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 10px #0a35420f;
+}
+
+/* 투명 배경이 보이도록 체크무늬 */
+.export-preview {
+    position: relative;
+    min-height: 0;
+    padding: 10px;
+    border-radius: 10px;
+    background:
+        repeating-conic-gradient(#eef1ee 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+
+.export-preview svg {
+    position: absolute;
+    inset: 10px;
+    display: block;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+}
+
+.export-name {
+    margin: 0;
+    font-size: 15px;
+}
+
+.export-name small {
+    margin-left: 6px;
+    font-size: 11px;
+    opacity: .6;
+}
+
+.export-card button {
+    justify-self: start;
+}

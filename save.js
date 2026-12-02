@@ -2,6 +2,8 @@
    잔 만들기 최종완성에서 "잔 이미지 저장"을 누르면 잔 카드가 담긴 창이 뜨고,
    카드 그림(물빛 바탕 + 로고 + 잔)이 PNG로 저장됩니다. 파일 이름: 온담_이름.png */
 
+import { waveOf, waveY, STILL } from "./src/wave.js";
+
 const svgNS = "http://www.w3.org/2000/svg";
 const REFRACTION = 1.22;
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,10 +28,10 @@ function paintIce(markup, { primary = "#096a8e", first, last }) {
     return markup.replace(/#096a8e\b/gi, "url(#ondam-ice-tint)").replace("</svg>", `${tint}</svg>`);
 }
 
-export function waterPath(surface, amp = 0, phase = 0) {
+export function waterPath(surface, wave = { amp: 0 }, ms = 0) {
     let d = "";
     for (let x = 0; x <= 300; x += 6) {
-        const y = surface + Math.sin((x - 150) / 70 * Math.PI * 2 + phase) * amp;
+        const y = surface + waveY(wave, x, ms, STILL);
         d += `${x ? "L" : "M"}${x} ${y.toFixed(1)} `;
     }
     return `${d}V520 H0 Z`;
@@ -46,7 +48,8 @@ export async function buildCupSvg(d) {
     const stops = [...c.waterStops].sort((a, b) => a.offset - b.offset);
     const tags = (list) => list.map((s) => `<stop offset="${s.offset}%" stop-color="${s.color}" />`).join("");
     const surface = c.startSurface ?? c.surface;
-    const amp = 1.6 + (c.wave ?? 0) * 3;
+    const wave = waveOf(c);
+    const amp = wave.amp;
 
     const svg = document.createElementNS(svgNS, "svg");
     svg.setAttribute("xmlns", svgNS);
@@ -62,14 +65,14 @@ export async function buildCupSvg(d) {
     </linearGradient>
     <linearGradient id="${id("rim")}">${tags(c.rimStops ?? [])}</linearGradient>
     <linearGradient id="${id("water")}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${surface}" y2="${c.bottom}">${tags(stops)}</linearGradient>
-    <clipPath id="${id("wet")}" clipPathUnits="userSpaceOnUse"><path class="save-wet" d="${waterPath(surface, amp)}" /></clipPath>
+    <clipPath id="${id("wet")}" clipPathUnits="userSpaceOnUse"><path class="save-wet" d="${waterPath(surface, wave)}" /></clipPath>
     <mask id="${id("dry")}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="300" height="520">
-      <rect width="300" height="520" fill="#fff" /><path class="save-dry" fill="#000" d="${waterPath(surface, amp)}" />
+      <rect width="300" height="520" fill="#fff" /><path class="save-dry" fill="#000" d="${waterPath(surface, wave)}" />
     </mask>
   </defs>
   <use href="#${id("shape")}" fill="url(#${id("body")})" />
   <g clip-path="url(#${id("clip")})">
-    <path class="save-water" fill="url(#${id("water")})" opacity=".88" d="${waterPath(surface, amp)}" />
+    <path class="save-water" fill="url(#${id("water")})" opacity=".88" d="${waterPath(surface, wave)}" />
     <g class="save-ice"></g>
     <g class="save-foam"></g>
     <path d="${c.rim}" fill="url(#${id("rim")})" />
@@ -146,10 +149,10 @@ export async function buildCupSvg(d) {
     const pad = 6;
     const vb = [box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2];
     svg.setAttribute("viewBox", vb.map((v) => v.toFixed(1)).join(" "));
-    return { svg, box: vb, surface, amp };
+    return { svg, box: vb, surface, amp, wave };
 }
 
-/* 잔이 담긴 카드를 화면에 붙입니다. 사진이니까 수면은 저장되는 그림과 똑같이 멈춰 있습니다. */
+/* 잔이 담긴 카드를 화면에 붙이고, 수면이 살랑이게 합니다. 돌려준 함수를 부르면 멈춥니다. */
 export async function mountCard(host, d) {
     host.replaceChildren();
     const card = document.createElement("div");
@@ -157,11 +160,23 @@ export async function mountCard(host, d) {
     card.innerHTML = `<img class="save-card-logo" src="./ondam-logo.svg" alt="" /><div class="save-card-cup"></div>`;
     host.append(card);
 
-    const { svg } = await buildCupSvg(d);
+    const { svg, surface, wave } = await buildCupSvg(d);
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", `${d.name || "담인"}의 잔`);
     card.querySelector(".save-card-cup").append(svg);
-    return () => { };
+
+    let frame = 0;
+    if (!motion.matches && wave.amp) {
+        const paths = [...svg.querySelectorAll(".save-water, .save-wet, .save-dry")];
+        const begin = performance.now();
+        const tick = (now) => {
+            const d2 = waterPath(surface, wave, now - begin);
+            paths.forEach((p) => p.setAttribute("d", d2));
+            frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+    }
+    return () => cancelAnimationFrame(frame);
 }
 
 /* ───────── 저장용 PNG ───────── */

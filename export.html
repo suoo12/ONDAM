@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>잔 SVG 내보내기 | 온담</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" />
+    <link rel="stylesheet" href="./export.css" />
+</head>
+
+<body>
+    <!-- 샘플북 인쇄용: 만들어진 담인의 잔을 배경 없이 SVG(벡터)로 저장하는 페이지. 사이트 메뉴에는 없습니다. -->
+    <header class="export-header">
+        <h1>잔 SVG 내보내기</h1>
+        <p>배경 없이 잔만 벡터(SVG)로 저장합니다. 일러스트레이터에서 열어 편집할 수 있어요.</p>
+
+        <form class="export-options" id="export-options">
+            <fieldset>
+                <legend>그림</legend>
+                <label><input type="radio" name="parts" value="all" checked /> 잔 + 물 + 얼음 + 물거품</label>
+                <label><input type="radio" name="parts" value="water" /> 잔 + 물만</label>
+            </fieldset>
+
+            <fieldset>
+                <legend>수면</legend>
+                <label><input type="radio" name="surface" value="flat" checked /> 평평하게</label>
+                <label><input type="radio" name="surface" value="wave" /> 만든 파동 그대로</label>
+            </fieldset>
+
+            <fieldset>
+                <legend>글</legend>
+                <label><input type="radio" name="caption" value="none" /> 없음</label>
+                <label><input type="radio" name="caption" value="basic" checked /> 성격 · 기질</label>
+                <label><input type="radio" name="caption" value="full" /> 성격 · 기질 · 사건 · 생각</label>
+                <label class="export-check"><input type="checkbox" name="name" /> 이름도 넣기</label>
+            </fieldset>
+
+            <div class="export-all">
+                <button type="button" id="export-all">전체 저장</button>
+                <span id="export-status" role="status"></span>
+            </div>
+        </form>
+    </header>
+
+    <main class="export-grid" id="export-grid">
+        <p class="export-empty" id="export-empty">담인을 불러오는 중이에요…</p>
+    </main>
+
+    <script type="module" src="./export.js"></script>
+</body>
+
+</html>

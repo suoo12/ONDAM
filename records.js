@@ -4,6 +4,7 @@
    기록지 아래의 삭제 / 환생은 한 번 더 물어본 뒤에만 실행됩니다. */
 
 import { loadAll, removeDamin, revive, isMine } from "./src/damins.js";
+import { waveOf, waveY } from "./src/wave.js";
 
 const NEW_KEY = "ondam-new-damin";      // 잔 광장에서 풍덩 들어올 담인
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -57,10 +58,10 @@ const quiet = () => { };
 let uid = 0;
 const stopTags = (list) => list.map((s) => `<stop offset="${s.offset}%" stop-color="${s.color}" />`).join("");
 
-function waterPath(surface, seconds = 0, amp = 0, phase = 0) {
+function waterPath(surface, ms = 0, wave = { amp: 0 }) {
     let d = "";
     for (let x = 0; x <= 300; x += 6) {
-        const y = surface + Math.sin((x - 150) / 70 * Math.PI * 2 + seconds * 2.2 + phase) * amp;
+        const y = surface + waveY(wave, x, ms);
         d += `${x ? "L" : "M"}${x} ${y.toFixed(1)} `;
     }
     return `${d}V520 H0 Z`;
@@ -313,7 +314,7 @@ const FOAM_EVERY = [1100, 560, 300];
 function foamSpot(d, shape, surface) {
     const { bottom } = d.cup;
     const width = d.cup.width ?? 120;
-    const safeTop = surface + 3 + (d.cup.wave ?? 0) * 8;
+    const safeTop = surface + 3 + waveOf(d.cup).amp;
     const depth = bottom - surface;
     const endY = bottom - depth * .08;
     if (depth <= 8) return null;
@@ -383,7 +384,8 @@ function animateStageWater(d, svg) {
     cancelAnimationFrame(waveFrame);
     const water = svg.querySelector(".rec-water");
     if (!water || motion.matches) return;
-    const amp = 1.6 + (d.cup.wave ?? 0) * 3;
+    const wave = waveOf(d.cup);
+    const amp = wave.amp;
     const begin = performance.now();
     const start = d.cup.startSurface ?? d.cup.surface;
     const fillNode = svg.querySelector(".rec-water-fill");
@@ -404,13 +406,13 @@ function animateStageWater(d, svg) {
 
         // 남은 생만큼 물높이도 실시간으로 (조금씩 낮아짐)
         const surface = d.cup.bottom - (d.cup.bottom - start) * left;
-        water.setAttribute("d", waterPath(surface, seconds, amp));
+        water.setAttribute("d", waterPath(surface, now - begin, wave));
         fillNode?.setAttribute("y1", surface.toFixed(1));
 
         // 얼음: 뜬 얼음은 수면을 따라 둥실, 가라앉은 얼음은 아주 조금만 흔들림
         for (const image of ice) {
             const b = image.ondamBase;
-            const bob = Math.sin(seconds * (b.floating ? 1.4 : .9) + b.phase) * (b.floating ? Math.min(2.2, amp * .7) : .6);
+            const bob = Math.sin(seconds * (b.floating ? 1.4 : .9) + b.phase) * (b.floating ? Math.max(.6, Math.min(2.2, amp * .7)) : .6);
             const tilt = Math.sin(seconds * (b.floating ? 1.1 : .8) + b.phase) * (b.floating ? 3 : 1.2);
             image.setAttribute("transform",
                 `translate(${b.x} ${(b.y + bob).toFixed(1)}) rotate(${(b.angle + tilt).toFixed(1)}) scale(${b.scale.toFixed(3)})`);

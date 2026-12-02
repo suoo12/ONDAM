@@ -7,6 +7,7 @@
    ───────────────────────────────────────────────────────────── */
 
 import { loadAll, watchAll, addDamin, markDead, setDrained, revive } from "./src/damins.js";
+import { waveOf, waveY } from "./src/wave.js";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.getElementById("plaza-water");
@@ -600,7 +601,7 @@ function makeCup(data) {
         startDepth: Math.max(1, cup.bottom - cup.startSurface),   // 태어날 때의 물 깊이
         depth: cup.bottom - cup.surface,                  // 지금 물 깊이 (시간이 지나고 움직일수록 줄어듦)
         left: 1,
-        wave: cup.wave ?? 0,
+        wave: waveOf(cup),
         x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0,
         heading: Math.random() * Math.PI * 2,
         wander: .6 + Math.random() * .8,
@@ -724,7 +725,7 @@ const FOAM_EVERY = [1100, 560, 300];
 function foamSpot(c, surface) {
     const { bottom } = c.data.cup;
     const width = c.data.cup.width ?? c.box.width;
-    const safeTop = surface + 3 + c.wave * 8;
+    const safeTop = surface + 3 + c.wave.amp;
     const depth = bottom - surface;
     const endY = bottom - depth * .08;
     if (depth <= 8) return null;
@@ -1480,10 +1481,12 @@ function drawCupWater(seconds) {
         const surface = c.data.cup.bottom - c.depth;
         // 잔이 기울어도 수면은 수평에 가깝게
         const slope = Math.tan((-c.tilt + c.slosh * .35) * Math.PI / 180) * .9;
-        const amp = 1.6 + c.wave * 3 + Math.min(4, Math.abs(c.sloshV) * 6);
+        // 파동은 만들 때 고른 그대로, 끌거나 부딪힐 때만 잠깐 더 출렁임
+        const slosh = Math.min(4, Math.abs(c.sloshV) * 6);
         let d = "";
         for (let x = 0; x <= 300; x += 6) {
-            const y = surface + (x - 150) * slope + Math.sin((x - 150) / 70 * Math.PI * 2 + seconds * 2.2 + c.phase) * amp;
+            const y = surface + (x - 150) * slope + waveY(c.wave, x, seconds * 1000, c.phase)
+                + Math.sin((x - 150) / 70 * Math.PI * 2 + seconds * 2.2 + c.phase) * slosh;
             d += `${x ? "L" : "M"}${x} ${y.toFixed(1)} `;
         }
         const water = `${d}V520 H0 Z`;
